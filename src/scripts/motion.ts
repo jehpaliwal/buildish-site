@@ -100,7 +100,10 @@ function rise() {
             const m = document.createElement('span');
             m.className = 'rm';
             m.setAttribute('aria-hidden', 'true');
-            m.innerHTML = `<span class="ri">${w}</span>`;
+            const ri = document.createElement('span');
+            ri.className = 'ri';
+            ri.textContent = w; // text, never parsed as HTML
+            m.append(ri);
             return m;
           });
         }
@@ -439,7 +442,7 @@ function jiggle() {
     h.setAttribute('aria-label', text);
     h.innerHTML = text
       .split(' ')
-      .map((w) => `<span class="jw" aria-hidden="true">${[...w].map((c) => `<span class="jc">${c}</span>`).join('')}</span>`)
+      .map((w) => `<span class="jw" aria-hidden="true">${[...w].map((c) => `<span class="jc">${c.replace(/[&<>"]/g, (x) => `&#${x.charCodeAt(0)};`)}</span>`).join('')}</span>`)
       .join(' ');
     h.querySelectorAll<HTMLElement>('.jc').forEach((c) =>
       c.addEventListener('pointerenter', () =>
