@@ -13,7 +13,6 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   magnetic();
   jiggle();
   wall();
-  if (innerWidth < 900) roadRail();
 } else {
   // SVG (SMIL) animations ignore CSS; stop them by hand for reduced motion.
   document.querySelectorAll<SVGSVGElement>('[data-graph]').forEach((g) => g.pauseAnimations());
@@ -49,6 +48,7 @@ if (root.classList.contains('motion')) {
   tilt();
   road();
   work();
+  roadStack(); // after work(): its pin (above the road) adds scroll length these triggers must account for
   document.fonts.ready.then(() => ScrollTrigger.refresh());
 }
 
@@ -283,24 +283,17 @@ function road() {
   addEventListener('resize', () => draw((state.v = target())));
 }
 
-// Phones: the road becomes a straight rail that fills down to mid-screen; stops light up as it passes them.
-function roadRail() {
-  const sec = document.querySelector<HTMLElement>('[data-road]');
-  const rail = sec?.querySelector<HTMLElement>('[data-road-rail]');
-  if (!sec || !rail) return;
-  sec.classList.add('rail-on');
-  const track = rail.parentElement!;
-  const steps = gsap.utils.toArray<HTMLElement>('[data-road-step]', sec);
-  const update = () => {
-    const r = track.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, (innerHeight * 0.55 - r.top) / r.height));
-    rail.style.setProperty('--p', String(p));
-    const reach = r.top + p * r.height;
-    steps.forEach((st) => st.classList.toggle('is-on', st.querySelector('.road-pin')!.getBoundingClientRect().top <= reach + 4));
-  };
-  update();
-  addEventListener('scroll', update, { passive: true });
-  addEventListener('resize', update);
+// Phones + tablets: the road's steps are a deck of sticky cards (CSS); as each next card slides up,
+// the one it covers shrinks back a little and darkens.
+function roadStack() {
+  if (innerWidth >= 900) return;
+  const steps = gsap.utils.toArray<HTMLElement>('[data-road-step]');
+  steps.forEach((st, i) => {
+    const next = steps[i + 1];
+    if (!next) return;
+    // Starts only once the next card is near the stack, so a card isn't dimmed while it's still being read.
+    gsap.fromTo(st, { scale: 1, filter: 'brightness(1)' }, { scale: 0.93, filter: 'brightness(0.86)', ease: 'none', scrollTrigger: { trigger: next, start: 'top 55%', end: 'top 15%', scrub: true } });
+  });
 }
 
 // Work page wall: same-size tiles in columns that loop forever. Wheel, touch and arrow keys move one offset;
