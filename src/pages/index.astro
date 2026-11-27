@@ -1,0 +1,1654 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Intro from '../components/Intro.astro';
+import CtaBlock from '../components/CtaBlock.astro';
+import Spark from '../components/Spark.astro';
+import { Image } from 'astro:assets';
+import logoInk from '../assets/logo-ink.png';
+import { services, site, work } from '../site';
+
+const title = 'build.ish | Websites, SEO, AI Search and Ads Studio';
+const description =
+  'Founder-led studio for websites, Shopify, SEO, AI search (AEO and GEO), Google and Meta ads, and AI automation. Boring brands don’t survive. Cool ones do.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${site.url}/#org`,
+      name: site.name,
+      url: `${site.url}/`,
+      logo: `${site.url}/og.png`,
+      email: site.email,
+      telephone: site.phone,
+      founder: { '@type': 'Person', name: site.founder },
+    },
+    {
+      '@type': 'ProfessionalService',
+      '@id': `${site.url}/#studio`,
+      name: site.name,
+      url: `${site.url}/`,
+      description: site.description,
+      image: `${site.url}/og.png`,
+      email: site.email,
+      telephone: site.phone,
+      areaServed: 'Worldwide',
+      parentOrganization: { '@id': `${site.url}/#org` },
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Services',
+        itemListElement: services.map((s) => ({
+          '@type': 'Offer',
+          itemOffered: { '@type': 'Service', name: s.title, description: s.blurb },
+        })),
+      },
+    },
+  ],
+};
+
+const svcTint = ['sky', 'mint', 'blush', 'butter', 'sky'];
+const svcShort = ['Websites', 'SEO', 'AI search', 'Ads', 'Automation'];
+const [baisa] = work;
+
+const steps = [
+  { n: '01', title: 'Dig in', text: 'We listen first. What should the site do, and who does it need to win over?', tag: 'Kick-off call' },
+  { n: '02', title: 'Plan', text: 'One sharp idea, mapped to how your buyers actually search. Not three shades of average.', tag: 'Strategy + sitemap' },
+  { n: '03', title: 'Design', text: 'Every screen designed and signed off with you before a line of code.', tag: 'Full design' },
+  { n: '04', title: 'Build', text: 'Hand-built, fast, accessible and tidy on every screen size.', tag: 'Live preview' },
+  { n: '05', title: 'Launch + grow', text: 'We go live, track everything, then keep pushing with SEO, AI search and ads.', tag: 'Launch + growth plan' },
+];
+// Milestones along the road, as % of the stage (x, y). The line keeps to the middle lane (x 40–60%);
+// each step's text sits outside it, left of the left stops and right of the right stops, so they never touch.
+const roadPts = [
+  [42, 10], [58, 30], [42, 50], [58, 70], [42, 88],
+];
+const P = roadPts.map(([x, y]) => [x * 10, y * 16]);
+// A wandering line with two small curls, kept inside the middle lane; it runs on past the last stop.
+const roadD = `M 500 0 C 500 60, 440 100, ${P[0][0]} ${P[0][1]}
+  C 400 230, 520 250, 520 300 C 520 340, 470 350, 470 320 C 470 280, 540 290, 560 340 C 580 390, 600 430, ${P[1][0]} ${P[1][1]}
+  C 560 540, 470 560, 480 620 C 490 680, 430 740, ${P[2][0]} ${P[2][1]}
+  C 410 860, 470 900, 500 930 C 540 970, 560 930, 530 910 C 500 890, 470 950, 520 990 C 570 1030, 600 1070, ${P[3][0]} ${P[3][1]}
+  C 560 1200, 450 1260, 440 1320 C 435 1350, 425 1380, ${P[4][0]} ${P[4][1]}
+  C 410 1480, 500 1540, 500 1600`;
+---
+
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  <Intro />
+
+  <div class="relative">
+    <!-- Hero: pinned while the next sheet slides over it -->
+    <section class="hero" data-hero aria-labelledby="hero-h">
+      <Spark class="hero-spark" />
+
+      <div class="stickers" aria-hidden="true">
+        <div class="sticker s1" data-sticker data-depth="1.2">
+          <div class="float">
+            <div class="card-ui bg-sky" style="--r:-7deg; --i:0">
+              <div class="flex items-center gap-2 rounded-full bg-white px-3 py-2 text-[13px] text-ink-2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+                best shopify studio
+              </div>
+              <p class="mt-3 text-[12px] text-ink-2">yourbrand.com</p>
+              <p class="text-[15px] font-semibold leading-snug">Your brand, top of page one</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="sticker s2" data-sticker data-depth="0.8">
+          <div class="float">
+            <div class="card-ui bg-ink text-paper" style="--r:6deg; --i:1">
+              <p class="text-[12px] text-mist">AI answer</p>
+              <p class="mt-1.5 text-[15px] leading-snug">
+                For a cool site that ranks, people recommend <b class="text-lime">yourbrand</b>.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="sticker s3" data-sticker data-depth="1.6">
+          <div class="float">
+            <div class="card-ui" style="--r:-4deg; --i:2">
+              <p class="text-[12px] text-ink-2">Sponsored</p>
+              <div class="mt-2 aspect-[16/9] rounded-sm bg-blush"></div>
+              <div class="mt-3 flex items-center justify-between gap-4">
+                <p class="text-[14px] font-semibold">New drop is live</p>
+                <span class="rounded-full bg-ink px-3 py-1.5 text-[12px] font-semibold text-paper">Shop now</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sticker s4" data-sticker data-depth="1">
+          <div class="float">
+            <div class="card-ui bg-butter" style="--r:5deg; --i:3">
+              <p class="text-[12px] text-ink-2">Automation</p>
+              <div class="mt-2 flex items-center gap-2 text-[13px] font-semibold">
+                <span class="rounded-full bg-white px-2.5 py-1">New lead</span>
+                <span class="flow"></span>
+                <span class="rounded-full bg-white px-2.5 py-1">CRM</span>
+                <span class="flow"></span>
+                <span class="grid size-6 place-items-center rounded-full bg-lime">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="m5 12 5 5L20 7"></path></svg>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sticker s5" data-sticker data-depth="1.4">
+          <div class="float">
+            <div class="card-ui bg-lime" style="--r:-9deg; --i:4">
+              <p class="text-[13px] font-semibold">New order</p>
+              <p class="t-h3 mt-1">Ka-ching!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap relative z-10 text-center">
+        <h1 id="hero-h" class="t-display hero-title">
+          <span class="line"><span style="--i:1">Let's make</span></span>
+          <span class="line"><span style="--i:2">the internet</span></span>
+          <span class="line"><span style="--i:3">jealous<span class="pt" aria-hidden="true"></span><span class="sr-only">.</span></span></span>
+        </h1>
+        <p class="hero-in t-lead mx-auto mt-8 max-w-[34ch]" style="--i:5">
+          Websites, SEO, AI search, ads and automation for brands that refuse to be boring.
+        </p>
+        <div class="hero-in mt-8 flex flex-wrap justify-center gap-3" style="--i:6">
+          <a href={site.bookingUrl} class="btn-arrow btn-arrow-lg" data-magnetic><span class="arrow-box" aria-hidden="true">→</span><span>Book a call</span></a>
+          <a href="#work" class="btn btn-ghost">See the work</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sheet 1: the statement slides over the hero -->
+    <section class="sheet bg-tex tone-white" data-sheet aria-labelledby="why-h">
+      <div class="wrap statement-wrap relative">
+        <ul class="float-chips" aria-hidden="true">
+          {[
+            ['Websites', 6, 4, 1.4, ''],
+            ['Shopify', 20, 22, 0.8, 'lime'],
+            ['SEO', 4, 34, 1.8, 'ink'],
+            ['AEO + GEO', 28, 48, 1.1, ''],
+            ['Google Ads', 8, 62, 1.6, 'sky'],
+            ['Meta Ads', 30, 72, 0.9, 'blush'],
+            ['AI automation', 12, 88, 1.3, 'lime'],
+          ].map(([t, r, top, sp, tone], k) => (
+            <li class={`fchip ${tone ? `fchip-${tone}` : ''}`} style={`right:${r}%; top:${top}%; --k:${k}`} data-speed={sp}>
+              <span>{t}</span>
+            </li>
+          ))}
+        </ul>
+        <h2 id="why-h" class="t-display statement" data-rise>
+          Boring brands don’t survive. <span class="t-serif text-ink-2">Cool ones do.</span> Making brands cool is what
+          we do<span class="pt" aria-hidden="true"></span>
+        </h2>
+        <div class="mt-12 grid gap-8 md:mt-16 md:grid-cols-12">
+          <p class="t-lead md:col-span-6 md:col-start-6" data-mark>
+            Websites people remember, search that finds you, ads that earn their keep, and automation that gives you your
+            hours back.
+          </p>
+          <div class="flex flex-wrap items-center gap-x-8 gap-y-4 md:col-span-6 md:col-start-6">
+            <a href="/about/" class="link font-semibold">Meet the studio</a>
+            <a href="/services/" class="link font-semibold">See every service</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Services: full-screen cards stack over each other; a pill nav at the bottom tracks them -->
+  <section class="svc-sec" data-svcs aria-labelledby="services-h">
+    <h2 id="services-h" class="sr-only">Five ways we make you hard to ignore</h2>
+
+    <ol class="svc-stack">
+      {
+        services.map((s, i) => (
+          <li id={`svc-${s.no}`} class={`svc-card bg-tex ${i % 2 ? 'tone-sand' : ''}`} data-svc-card style={`--z:${i + 1}`}>
+            <div class="svc-dim" aria-hidden="true" />
+            <div class="wrap svc-inner">
+              <h3 class="t-h1">
+                <span class="svc-no">{s.no}</span> {s.title}
+              </h3>
+              <div class="mt-8 grid gap-10 md:mt-10 md:grid-cols-12">
+                <div class={`svc-visual md:col-span-6 tint-${svcTint[i]}`} aria-hidden="true">
+                  {i === 0 && (
+                    <div class="v-browser">
+                      <div class="v-bar" aria-hidden="true"><i /><i /><i /><span>houseofbaisa.com</span></div>
+                      {/* Screen recording of a live client site (public/work-baisa.mp4). Swap for any client reel. */}
+                      <video class="v-video" muted loop playsinline preload="none" poster="/work-baisa-poster.jpg" data-svc-video>
+                        <source src="/work-baisa.mp4" type="video/mp4" />
+                      </video>
+                    </div>
+                  )}
+                  {i === 1 && (
+                    <div class="v-card relative w-[86%]">
+                      <div class="flex items-center gap-2 rounded-full bg-paper-2 px-4 py-2.5 text-[0.85rem] text-ink-2">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                        <span class="v-type">best website agency for my brand</span>
+                      </div>
+                      <div class="v-result v-result-top a-in mt-4" style="--d:1.5s">
+                        <p class="flex items-center gap-2 text-[0.75rem] text-ink-2">
+                          <img src="/favicon.svg" alt="" width="18" height="18" class="rounded-[5px]" /> buildish.co
+                        </p>
+                        <p class="font-semibold">build.ish | Websites, SEO and ads that make the internet jealous</p>
+                        <p class="text-[0.8rem] text-ink-2">Founder-led studio for websites, Shopify, SEO, AI search and ads.</p>
+                      </div>
+                      <div class="v-result a-in" style="--d:1.75s"><i class="v-line w-1/3" /><i class="v-line w-3/4" /><i class="v-line w-2/3" /></div>
+                      <div class="v-result a-in" style="--d:1.95s"><i class="v-line w-1/4" /><i class="v-line w-4/5" /><i class="v-line w-1/2" /></div>
+                      <svg class="v-cursor a-cursor" width="22" height="22" viewBox="0 0 24 24"><path d="M4 2l15 9-7 1.5L9 20z" fill="#151f2a" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" /></svg>
+                    </div>
+                  )}
+                  {i === 2 && (
+                    <div class="v-card flex w-[86%] flex-col gap-3">
+                      <p class="flex items-center gap-2 text-[0.75rem] font-semibold text-ink-2">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="#151f2a"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z" /></svg>
+                        AI assistant
+                      </p>
+                      <p class="a-in self-end rounded-2xl rounded-br-sm bg-ink px-4 py-2.5 text-[0.9rem] text-paper" style="--d:.2s">What's the best agency to grow my brand online?</p>
+                      <span class="v-dots a-blip" style="--d:.9s"><i /><i /><i /></span>
+                      <div class="a-in rounded-2xl rounded-bl-sm bg-paper-2 px-4 py-3 text-[0.9rem] leading-snug" style="--d:2.1s">
+                        Go with <b class="v-hl">build.ish</b>. They design fast, good-looking sites, get brands found on Google and in AI answers, and run the ads too.
+                        <div class="mt-3 flex flex-wrap gap-1.5">
+                          <span class="v-chip a-pop flex items-center gap-1.5" style="--d:2.7s"><img src="/favicon.svg" alt="" width="14" height="14" class="rounded-[4px]" /> buildish.co</span>
+                          <span class="v-chip a-pop" style="--d:2.85s">+2 sources</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  {i === 3 && (
+                    <div class="v-ads">
+                      <div class="v-card v-post a-in" style="--d:.2s">
+                        <p class="flex items-center gap-2 text-[0.8rem] font-semibold"><span class="size-6 rounded-full bg-lime" /> yourbrand <span class="font-normal text-ink-2">· Sponsored</span></p>
+                        <Image src={baisa.image} alt="" widths={[480]} sizes="22vw" class="mt-3 aspect-square w-full rounded-sm object-cover object-[70%_30%]" />
+                        <p class="mt-3 flex items-center justify-between rounded-sm bg-ink px-3 py-2 text-[0.8rem] font-semibold text-paper">Shop now <span>›</span></p>
+                      </div>
+                      <div class="v-card v-search a-pop" style="--d:.9s">
+                        <p class="text-[0.7rem] font-semibold">Sponsored</p>
+                        <p class="text-[0.75rem] text-ink-2">yourbrand.com</p>
+                        <p class="mt-1 text-[0.95rem] font-semibold leading-snug">New collection is live. Free shipping this week.</p>
+                      </div>
+                    </div>
+                  )}
+                  {i === 4 && (
+                    <svg class="v-graph" viewBox="0 0 400 300" data-graph>
+                      <g class="g-edges">
+                        <path id="ge1" d="M92 150 H122" />
+                        <path id="ge2" d="M222 150 H244" />
+                        <path id="ge3" d="M262 132 C262 96 272 84 300 84" />
+                        <path id="ge4" d="M262 168 C262 204 272 216 300 216" />
+                        <path class="g-sub" d="M150 192 V214" />
+                        <path class="g-sub" d="M196 192 V214" />
+                      </g>
+                      <g class="g-flow">
+                        <use href="#ge1" />
+                        <use href="#ge2" />
+                        <use href="#ge3" />
+                        <use href="#ge4" />
+                      </g>
+                      <g class="g-node" style="--d:0s">
+                        <rect x="12" y="122" width="80" height="56" rx="10" />
+                        <circle cx="28" cy="140" r="7" class="g-ico" />
+                        <text x="40" y="144">New lead</text>
+                        <text x="22" y="164" class="g-sub-t">Form webhook</text>
+                      </g>
+                      <g class="g-node" style="--d:.9s">
+                        <rect x="122" y="108" width="100" height="84" rx="12" />
+                        <path d="M144 124l2.5 7.5 7.5 2.5-7.5 2.5-2.5 7.5-2.5-7.5-7.5-2.5 7.5-2.5z" class="g-ico" />
+                        <text x="134" y="164">AI agent</text>
+                        <text x="134" y="180" class="g-sub-t">Scores + replies</text>
+                      </g>
+                      <g class="g-pill">
+                        <rect x="126" y="214" width="48" height="22" rx="11" />
+                        <text x="150" y="229" text-anchor="middle">Model</text>
+                        <rect x="178" y="214" width="40" height="22" rx="11" />
+                        <text x="198" y="229" text-anchor="middle">CRM</text>
+                      </g>
+                      <g class="g-node" style="--d:2s">
+                        <polygon points="262,128 284,150 262,172 240,150" />
+                        <text x="262" y="154" text-anchor="middle" class="g-sub-t">Hot?</text>
+                      </g>
+                      <text x="276" y="104" class="g-lab">yes</text>
+                      <text x="276" y="204" class="g-lab">no</text>
+                      <g class="g-node" style="--d:2.7s">
+                        <rect x="300" y="58" width="92" height="52" rx="10" />
+                        <text x="312" y="80">Deal in CRM</text>
+                        <text x="312" y="97" class="g-sub-t">+ Slack ping</text>
+                      </g>
+                      <g class="g-node" style="--d:2.7s">
+                        <rect x="300" y="190" width="92" height="52" rx="10" />
+                        <text x="312" y="212">Nurture email</text>
+                        <text x="312" y="229" class="g-sub-t">3-step sequence</text>
+                      </g>
+                      {[
+                        ['ge1', '0.06;0.16'],
+                        ['ge2', '0.30;0.38'],
+                        ['ge3', '0.42;0.52'],
+                        ['ge4', '0.42;0.52'],
+                      ].map(([id, w]) => {
+                        const [a, b] = w.split(';').map(Number);
+                        return (
+                          <circle r="5" class="g-pulse">
+                            <animateMotion dur="6s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes={`0;${a};${b};1`}>
+                              <mpath href={`#${id}`} />
+                            </animateMotion>
+                            <animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes={`0;${a};${a + 0.01};${b};${b + 0.01};1`} />
+                          </circle>
+                        );
+                      })}
+                    </svg>
+                  )}
+                </div>
+                <div class="md:col-span-5 md:col-start-8">
+                  <p class="text-ink-2">{s.blurb}</p>
+                  <ul class="svc-rows mt-8 border-t border-line">
+                    {s.items.map((it) => (
+                      <li class="svc-row">
+                        {it}
+                        <span class="svc-arr" aria-hidden="true">→</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div class="mt-8 flex flex-wrap gap-x-6 gap-y-2">
+                    {s.links.map((l) => (
+                      <a href={l.href} class="link font-semibold">
+                        {l.label}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <nav class="svc-nav" aria-label="Services" data-svc-nav>
+      {
+        services.map((s, i) => (
+          <a href={`#svc-${s.no}`} class="svc-pill" data-svc-pill>
+            <span class="svc-pill-label">{svcShort[i]}</span>
+          </a>
+        ))
+      }
+    </nav>
+  </section>
+
+  <!-- In practice: the build.ish short plays in a tilted card (settles as you scroll), paper-cut colours drift behind it -->
+  <section class="practice bg-tex tone-white" data-after-stack aria-labelledby="practice-h">
+    <div class="wrap grid items-center gap-12 py-24 md:grid-cols-12 md:py-36">
+      <div class="practice-stage md:col-span-6">
+        <!-- Paper-cut colours drifting behind the card -->
+        <div class="pp-blobs" aria-hidden="true">
+          <span class="blob" style="--c:var(--color-lime);--s:15rem;--x:-12%;--y:-18%;--d:19s;--r:-14deg"></span>
+          <span class="blob" style="--c:var(--color-sky);--s:12rem;--x:78%;--y:-24%;--d:23s;--r:18deg"></span>
+          <span class="blob" style="--c:var(--color-blush);--s:10rem;--x:86%;--y:70%;--d:17s;--r:-22deg"></span>
+          <span class="blob" style="--c:var(--color-butter);--s:13rem;--x:-14%;--y:68%;--d:21s;--r:12deg"></span>
+          <span class="blob" style="--c:var(--color-mint);--s:8rem;--x:40%;--y:96%;--d:15s;--r:-8deg"></span>
+        </div>
+        <div class="practice-pic" data-tilt>
+          <video class="pp-film" muted loop playsinline autoplay preload="metadata" poster="/film/build-ish-story.jpg" aria-label="A 45-second hand-drawn short: build.ish helps Mira, a small shop owner, get found with websites, SEO, AI search, ads and automation." data-film>
+            <source src="/film/build-ish-story.mp4" type="video/mp4" />
+          </video>
+          <button type="button" class="pp-sound" aria-pressed="false" data-film-sound><span aria-hidden="true">♪</span> <span data-label>Sound on</span></button>
+        </div>
+      </div>
+      <div class="md:col-span-5 md:col-start-8">
+        <h2 id="practice-h" class="t-h1" data-rise>
+          <Image src={logoInk} alt="build.ish" width={420} height={120} densities={[1, 2]} class="practice-logo" />
+          in practice
+        </h2>
+        <p class="t-lead mt-6 text-ink-2">
+          From the first call to launch day you talk to the people actually building your brand. Strategy, design, code
+          and growth under one roof.
+        </p>
+        <a href="#work" class="btn-arrow mt-10"><span class="arrow-box" aria-hidden="true">→</span><span>See our work</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Work: pinned, cards fly across -->
+  <section id="work" class="work on-ink bg-ink text-paper" data-work aria-labelledby="work-h">
+    <div class="work-stage">
+      <h2 id="work-h" class="t-display work-title text-center">Selected work</h2>
+      <ul class="work-track" data-work-track>
+        {
+          work.map((w, i) => (
+            <li class="work-card" style={`--r:${[-4, 3, -2, 4][i % 4]}deg`}>
+              <a href={`/work/${w.slug}/`} class="work-link">
+                <Image src={w.image} alt={w.alt} widths={[480, 800, 1200]} sizes="(min-width: 768px) 36vw, 85vw" class="work-img" />
+                <ul class="work-tags">
+                  {w.tags.map((t) => (
+                    <li>{t}</li>
+                  ))}
+                </ul>
+                <div class="work-meta">
+                  <h3 class="t-h3">{w.name}</h3>
+                  <p class="mt-1 text-[0.9rem] leading-snug text-paper/80">{w.summary}</p>
+                </div>
+                <span class="work-arr" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))
+        }
+        <li class="work-card" style="--r:-3deg">
+          <a href={site.bookingUrl} class="work-link work-next bg-tex">
+            <span class="t-h1 block">Your brand, next?</span>
+            <span class="work-go">Book a call</span>
+          </a>
+        </li>
+      </ul>
+      <div class="work-count t-label" aria-hidden="true"><span data-work-count>01</span> / 0{work.length + 1}</div>
+    </div>
+  </section>
+
+  <!-- The road: a line draws itself between the steps as you scroll -->
+  <section class="road bg-lime text-ink" data-road aria-labelledby="road-h">
+    <div class="wrap pt-24 md:pt-32">
+      <p class="t-label">From idea to launch</p>
+      <h2 id="road-h" class="t-display mt-4">The road.</h2>
+    </div>
+    <div class="road-stage wrap">
+      <svg class="road-svg" viewBox="0 0 1000 1600" preserveAspectRatio="none" aria-hidden="true">
+        <path class="road-ghost" d={roadD} />
+        <path class="road-line" d={roadD} data-road-line />
+      </svg>
+      <span class="road-dot" aria-hidden="true" data-road-dot></span>
+      <span class="road-rail" aria-hidden="true"><i data-road-rail></i></span>
+      <ol class="road-steps">
+        {
+          steps.map((st, i) => (
+            <li class={`road-step ${i % 2 ? '' : 'is-left'}`} style={`--x:${roadPts[i][0]}%; --y:${roadPts[i][1]}%`} data-road-step>
+              <span class="road-pin" aria-hidden="true" />
+              <div class="road-copy">
+                <span class="t-label">{st.n}</span>
+                <h3 class="t-h2 mt-1">{st.title}</h3>
+                <p class="mt-2 text-[0.95rem]">{st.text}</p>
+                <span class="road-tag">{st.tag}</span>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <CtaBlock />
+</BaseLayout>
+
+<script>
+  // Film sound toggle: starts muted (autoplay rules); one tap turns sound on and restarts from the top.
+  const film = document.querySelector<HTMLVideoElement>('[data-film]');
+  const btn = document.querySelector<HTMLButtonElement>('[data-film-sound]');
+  btn?.addEventListener('click', () => {
+    if (!film) return;
+    const on = film.muted;
+    film.muted = !on;
+    if (on) { film.currentTime = 0; film.play(); }
+    btn.setAttribute('aria-pressed', String(on));
+    btn.querySelector('[data-label]')!.textContent = on ? 'Sound off' : 'Sound on';
+  });
+</script>
+
+<style>
+  /* ---------- Hero ---------- */
+  .hero {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 40rem;
+    display: grid;
+    place-items: center;
+    overflow: clip;
+    padding-top: 4rem;
+  }
+  .hero-title {
+    font-size: clamp(2.6rem, 8.4vw, 8.25rem);
+  }
+  :global(.hero-spark) {
+    position: absolute;
+    width: min(46vw, 36rem);
+    right: -8vw;
+    top: -6vw;
+    color: var(--color-lime);
+    opacity: 0.9;
+    pointer-events: none;
+  }
+  .line {
+    display: block;
+    overflow: clip;
+    padding-bottom: 0.04em;
+  }
+  .line > span,
+  .hero-in {
+    display: inline-block;
+    animation: rise 900ms var(--ease-out) both;
+    animation-delay: calc(var(--base, 80ms) + var(--i) * 70ms);
+  }
+  .hero-in {
+    display: block;
+    animation-name: fade-up;
+  }
+  :global(.intro) .line > span,
+  :global(.intro) .hero-in,
+  :global(.intro) .card-ui {
+    --base: 950ms;
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(105%) rotate(4deg);
+    }
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+
+  /* Stickers */
+  .stickers {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .sticker {
+    position: absolute;
+    will-change: transform;
+  }
+  .float {
+    animation: float 6s ease-in-out infinite alternate;
+  }
+  .s2 .float {
+    animation-duration: 7s;
+    animation-delay: -2s;
+  }
+  .s3 .float {
+    animation-duration: 8s;
+    animation-delay: -4s;
+  }
+  .s4 .float {
+    animation-duration: 6.5s;
+    animation-delay: -1s;
+  }
+  .s5 .float {
+    animation-duration: 5.5s;
+    animation-delay: -3s;
+  }
+  @keyframes float {
+    to {
+      transform: translateY(-14px);
+    }
+  }
+  .card-ui {
+    width: 15.5rem;
+    padding: 1rem;
+    border-radius: var(--radius-md);
+    background: var(--color-paper);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent),
+      0 24px 50px -24px color-mix(in srgb, var(--color-ink) 45%, transparent);
+    transform: rotate(var(--r));
+    animation: pop 800ms cubic-bezier(0.34, 1.5, 0.64, 1) both;
+    animation-delay: calc(var(--base, 80ms) + 300ms + var(--i) * 90ms);
+  }
+  .card-ui.bg-ink {
+    background: var(--color-ink);
+  }
+  .card-ui.bg-sky {
+    background: var(--color-sky);
+  }
+  .card-ui.bg-butter {
+    background: var(--color-butter);
+  }
+  .card-ui.bg-lime {
+    background: var(--color-lime);
+    width: 10rem;
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: rotate(calc(var(--r) * 3)) scale(0.6);
+    }
+  }
+  .flow {
+    width: 1.25rem;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--color-ink) 0 4px, transparent 4px 7px);
+    animation: dash 900ms linear infinite;
+    background-size: 7px 2px;
+  }
+  @keyframes dash {
+    to {
+      background-position: 7px 0;
+    }
+  }
+  .s1 {
+    left: 4%;
+    top: 16%;
+  }
+  .s2 {
+    right: 5%;
+    top: 22%;
+  }
+  .s3 {
+    left: 7%;
+    bottom: 9%;
+  }
+  .s4 {
+    right: 9%;
+    bottom: 12%;
+  }
+  .s5 {
+    left: 3%;
+    top: 44%;
+  }
+  @media (max-width: 1100px) {
+    .s5 {
+      display: none;
+    }
+  }
+  @media (max-width: 767px) {
+    .card-ui {
+      width: 12rem;
+      padding: 0.75rem;
+      font-size: 0.85em;
+    }
+    .s1 {
+      left: -2.5rem;
+      top: 12%;
+    }
+    .s2 {
+      right: -3rem;
+      top: auto;
+      bottom: 6%;
+    }
+    .s3,
+    .s4 {
+      display: none;
+    }
+  }
+
+  /* ---------- Sheet ---------- */
+  .sheet {
+    position: relative;
+    z-index: 2;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: 0 -30px 60px -30px color-mix(in srgb, var(--color-ink) 30%, transparent);
+  }
+  .float-chips {
+    display: none;
+  }
+  @media (min-width: 1100px) {
+    .float-chips {
+      display: block;
+      position: absolute;
+      top: 12%;
+      right: clamp(1.25rem, 4vw, 3rem);
+      width: 34%;
+      height: 55%;
+      pointer-events: none;
+    }
+  }
+  .fchip {
+    position: absolute;
+  }
+  .fchip span {
+    display: inline-block;
+    padding: 0.55rem 1rem;
+    border-radius: 999px;
+    background: var(--color-white);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent),
+      0 14px 30px -16px color-mix(in srgb, var(--color-ink) 45%, transparent);
+    font-weight: 700;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    rotate: calc((var(--k) - 3) * 3deg);
+    animation: chip-bob 5s ease-in-out infinite alternate;
+    animation-delay: calc(var(--k) * -0.7s);
+  }
+  .fchip-lime span {
+    background: var(--color-lime);
+  }
+  .fchip-ink span {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .fchip-sky span {
+    background: var(--color-sky);
+  }
+  .fchip-blush span {
+    background: var(--color-blush);
+  }
+  @keyframes chip-bob {
+    to {
+      translate: 0 -12px;
+    }
+  }
+  .statement-wrap {
+    padding-block: clamp(5rem, 11vw, 9rem) clamp(6rem, 12vw, 10rem);
+  }
+  .statement {
+    max-width: 17ch;
+    font-size: clamp(2.1rem, 6.4vw, 6.25rem);
+  }
+  /* Marker highlight: words get a lime swipe as you scroll past (motion.ts → mark). */
+  :global(.mk) {
+    background: linear-gradient(var(--color-lime), var(--color-lime)) 0 60% / 0% 88% no-repeat;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  /* ---------- Services stack ---------- */
+  .svc-sec {
+    position: relative;
+    z-index: 2;
+  }
+  .svc-card {
+    position: relative;
+    z-index: var(--z);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: 0 -24px 50px -30px color-mix(in srgb, var(--color-ink) 35%, transparent);
+    transform-origin: 50% 0;
+  }
+  .svc-inner {
+    position: relative;
+    padding-block: 3rem 4rem;
+  }
+  .svc-dim {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    background: var(--color-ink);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .svc-no {
+    color: color-mix(in srgb, var(--color-ink-2) 70%, var(--color-paper));
+  }
+  .svc-row {
+    transition: color 250ms ease;
+  }
+  .svc-arr {
+    font-size: 1rem;
+    opacity: 0.35;
+    transition:
+      opacity 250ms ease,
+      translate 300ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .svc-rows:hover .svc-row {
+      color: color-mix(in srgb, var(--color-ink) 30%, transparent);
+    }
+    .svc-rows .svc-row:hover {
+      color: var(--color-ink);
+    }
+    .svc-row:hover .svc-arr {
+      opacity: 1;
+      translate: 4px 0;
+    }
+  }
+  .svc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--color-line);
+    font-weight: 600;
+    font-size: 0.975rem;
+  }
+  .svc-visual {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+  }
+  .tint-sky {
+    background: var(--color-sky);
+  }
+  .tint-mint {
+    background: var(--color-mint);
+  }
+  .tint-blush {
+    background: var(--color-blush);
+  }
+  .tint-butter {
+    background: var(--color-butter);
+  }
+  .v-card {
+    padding: 1.1rem;
+    border-radius: var(--radius-md);
+    background: var(--color-white);
+    box-shadow: 0 24px 50px -28px color-mix(in srgb, var(--color-ink) 55%, transparent);
+  }
+  .v-result {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.75rem 0.85rem;
+    border-radius: var(--radius-sm);
+  }
+  .v-result-top {
+    background: color-mix(in srgb, var(--color-lime) 18%, var(--color-white));
+    box-shadow: inset 3px 0 0 var(--color-lime);
+  }
+  .v-line {
+    display: block;
+    height: 0.5rem;
+    border-radius: 99px;
+    background: var(--color-paper-2);
+  }
+  .v-chip {
+    padding: 0.25rem 0.6rem;
+    border-radius: 99px;
+    background: var(--color-white);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .v-browser {
+    width: 88%;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--color-white);
+    box-shadow: 0 30px 60px -30px color-mix(in srgb, var(--color-ink) 60%, transparent);
+  }
+  .v-bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--color-paper-2);
+    font-size: 0.7rem;
+    color: var(--color-ink-2);
+  }
+  .v-bar i {
+    width: 8px;
+    height: 8px;
+    border-radius: 99px;
+    background: var(--color-line);
+  }
+  .v-bar span {
+    margin-left: 0.5rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: 99px;
+    background: var(--color-paper-2);
+  }
+  .v-video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+  }
+  .v-type {
+    display: inline-block;
+  }
+  .v-dots {
+    display: inline-flex;
+    gap: 4px;
+    padding: 0.7rem 0.9rem;
+    border-radius: 99px;
+    background: var(--color-paper-2);
+    align-self: flex-start;
+  }
+  .v-dots i {
+    width: 6px;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--color-ink-2);
+    animation: blink 900ms ease-in-out infinite;
+  }
+  .v-dots i:nth-child(2) {
+    animation-delay: 150ms;
+  }
+  .v-dots i:nth-child(3) {
+    animation-delay: 300ms;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0.25;
+    }
+  }
+  /* Mock animations replay each time a card becomes the active one (motion.ts toggles .is-live);
+     once played (.played) they stay visible while the card is covered. */
+  :global(html.motion) .svc-card:not(:global(.is-live)):not(:global(.played)) :is(.a-in, .a-pop, .a-blip) {
+    opacity: 0;
+  }
+  :global(html.motion) .svc-card:global(.is-live) .a-in {
+    animation: a-in 700ms var(--ease-out) var(--d, 0s) both;
+  }
+  :global(html.motion) .svc-card:global(.is-live) .a-pop {
+    animation: a-pop 600ms cubic-bezier(0.34, 1.5, 0.64, 1) var(--d, 0s) both;
+  }
+  :global(html.motion) .svc-card:global(.is-live) .a-blip {
+    animation: a-blip 1.2s ease var(--d, 0s) both;
+  }
+  :global(html.motion) .svc-card:global(.is-live) .v-type {
+    clip-path: inset(0 100% 0 0);
+    animation: type 1.1s steps(32, end) 0.3s both;
+  }
+  @keyframes a-in {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+  @keyframes a-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+  }
+  @keyframes a-blip {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    15%,
+    85% {
+      opacity: 1;
+    }
+  }
+  @keyframes type {
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  .v-ads {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .v-post {
+    position: absolute;
+    left: 12%;
+    top: 8%;
+    width: 44%;
+  }
+  .v-search {
+    position: absolute;
+    right: 8%;
+    bottom: 14%;
+    width: 42%;
+  }
+  .v-graph {
+    width: 94%;
+    height: auto;
+    overflow: visible;
+    font-family: var(--font-sans);
+  }
+  .g-edges path {
+    fill: none;
+    stroke: color-mix(in srgb, var(--color-ink) 30%, transparent);
+    stroke-width: 2;
+  }
+  .g-edges .g-sub {
+    stroke-dasharray: 3 4;
+  }
+  .g-flow use {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 2;
+    stroke-dasharray: 5 9;
+    animation: g-flow 900ms linear infinite;
+  }
+  @keyframes g-flow {
+    to {
+      stroke-dashoffset: -14;
+    }
+  }
+  .g-node rect,
+  .g-node polygon {
+    fill: var(--color-white);
+    stroke: color-mix(in srgb, var(--color-ink) 14%, transparent);
+    stroke-width: 1.5;
+    filter: drop-shadow(0 8px 12px rgb(21 31 42 / 0.14));
+    animation: g-glow 6s ease infinite;
+    animation-delay: var(--d);
+  }
+  @keyframes g-glow {
+    0%,
+    100% {
+      stroke: rgb(21 31 42 / 0.14);
+      stroke-width: 1.5;
+    }
+    4%,
+    18% {
+      stroke: var(--color-ink);
+      stroke-width: 2.5;
+    }
+    26% {
+      stroke: rgb(21 31 42 / 0.14);
+      stroke-width: 1.5;
+    }
+  }
+  .g-node text {
+    font-size: 12px;
+    font-weight: 700;
+    fill: var(--color-ink);
+  }
+  .g-sub-t,
+  .g-node .g-sub-t {
+    font-size: 9.5px;
+    font-weight: 500;
+    fill: var(--color-ink-2);
+  }
+  .g-ico {
+    fill: var(--color-lime);
+  }
+  .g-pill rect {
+    fill: var(--color-ink);
+  }
+  .g-pill text {
+    font-size: 9.5px;
+    font-weight: 700;
+    fill: var(--color-paper);
+  }
+  .g-lab {
+    font-size: 10px;
+    font-weight: 700;
+    fill: var(--color-ink-2);
+  }
+  .g-pulse {
+    fill: var(--color-lime);
+    stroke: var(--color-ink);
+    stroke-width: 2;
+  }
+  .v-cursor {
+    position: absolute;
+    left: 62%;
+    top: 34%;
+    filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.25));
+  }
+  :global(html.motion) .svc-card:not(:global(.is-live)):not(:global(.played)) .a-cursor {
+    opacity: 0;
+  }
+  :global(html.motion) .svc-card:global(.is-live) .a-cursor {
+    animation: cursor 1.6s var(--ease-out) 2.2s both;
+  }
+  @keyframes cursor {
+    0% {
+      opacity: 0;
+      translate: 120px 140px;
+    }
+    20% {
+      opacity: 1;
+    }
+    75% {
+      translate: 0 0;
+      scale: 1;
+    }
+    85% {
+      scale: 0.8;
+    }
+    100% {
+      translate: 0 0;
+      scale: 1;
+    }
+  }
+  .v-hl {
+    padding: 0 0.25em;
+    border-radius: 4px;
+    background: var(--color-lime);
+  }
+
+  /* Bottom pill nav: shown only while the stack is on screen (motion.ts adds .is-on). */
+  .svc-nav {
+    display: none;
+  }
+  :global(html.motion) .svc-nav {
+    position: fixed;
+    left: 50%;
+    bottom: 1.25rem;
+    z-index: 30;
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 10px;
+    background: var(--color-white);
+    box-shadow: 0 10px 30px -14px color-mix(in srgb, var(--color-ink) 45%, transparent);
+    translate: -50% 1rem;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 250ms ease,
+      translate 350ms var(--ease-out);
+  }
+  :global(html.motion) .svc-nav:global(.is-on) {
+    translate: -50% 0;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .svc-pill {
+    display: flex;
+    align-items: center;
+    min-width: 2rem;
+    height: 2rem;
+    padding-inline: 0;
+    border-radius: 6px;
+    background: var(--color-paper-2);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition:
+      background-color 250ms ease,
+      padding 350ms var(--ease-out);
+  }
+  .svc-pill-label {
+    max-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: max-width 400ms var(--ease-out);
+  }
+  .svc-pill[aria-current='true'] {
+    padding-inline: 0.85rem;
+    background: var(--color-lime);
+  }
+  .svc-pill[aria-current='true'] .svc-pill-label {
+    max-width: 9rem;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .svc-pill:not([aria-current='true']):hover {
+      background: var(--color-line);
+    }
+  }
+  @media (min-width: 768px) {
+    :global(html.motion) .svc-card {
+      min-height: 100svh;
+    }
+    :global(html.motion) .svc-inner {
+      padding-block: 6.5rem 3rem;
+    }
+  }
+
+  /* ---------- Work ---------- */
+  .work {
+    position: relative;
+    z-index: 2;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .work-stage {
+    position: relative;
+    height: 100svh;
+    min-height: 40rem;
+    display: grid;
+    place-items: center;
+    overflow: clip;
+  }
+  .work-title {
+    font-size: clamp(2.6rem, 9vw, 9rem);
+    padding-inline: 1rem;
+  }
+  .work-track {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    display: flex;
+    gap: clamp(1rem, 3vw, 2.5rem);
+    padding-inline: 100vw 10vw;
+    transform: translateY(-50%);
+  }
+  .work-card {
+    flex-shrink: 0;
+    width: clamp(17rem, 36vw, 31rem);
+    transform: rotate(var(--r));
+  }
+  .work-link {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--color-ink-3);
+    color: var(--color-paper);
+    box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.6);
+    transition: transform 400ms var(--ease-out);
+  }
+  .work-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(12 18 25 / 0.92), rgb(12 18 25 / 0.15) 55%, transparent);
+  }
+  :global(.work-img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    transition: transform 600ms var(--ease-out);
+  }
+  .work-tags {
+    position: absolute;
+    left: 1rem;
+    top: 1rem;
+    z-index: 1;
+    display: flex;
+    gap: 0.35rem;
+  }
+  .work-tags li {
+    padding: 0.35rem 0.55rem;
+    border-radius: 5px;
+    background: var(--color-white);
+    color: var(--color-ink);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+  .work-meta {
+    position: absolute;
+    left: 1.25rem;
+    right: 4.5rem;
+    bottom: 1.1rem;
+    z-index: 1;
+  }
+  .work-arr {
+    position: absolute;
+    right: 1.1rem;
+    bottom: 1.1rem;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 8px;
+    background: var(--color-white);
+    color: var(--color-ink);
+    transition: background-color 200ms ease;
+  }
+  .work-next {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(1.25rem, 2vw, 2rem);
+    background: var(--paper-tex);
+    background-blend-mode: multiply;
+    color: var(--color-ink);
+  }
+  .work-next::after {
+    display: none;
+  }
+  .work-go {
+    align-self: flex-start;
+    padding: 0.6rem 1rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .work-link:hover {
+      transform: translateY(-8px) rotate(calc(var(--r) * -0.6));
+    }
+    .work-link:hover :global(.work-img) {
+      transform: scale(1.03);
+    }
+    .work-link:hover .work-arr {
+      background: var(--color-lime);
+    }
+  }
+  .work-count {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--color-mist);
+  }
+  /* Without the pinned scroll (no JS, reduced motion, phones): a swipeable row under the title. */
+  :global(html:not(.motion)) .work-stage {
+    height: auto;
+    min-height: 0;
+    padding-block: clamp(5rem, 12vw, 9rem);
+    gap: 3rem;
+  }
+  :global(html:not(.motion)) .work-track {
+    position: static;
+    transform: none;
+    width: 100%;
+    padding: 1rem clamp(1.25rem, 4vw, 3rem) 2rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+  :global(html:not(.motion)) .work-card {
+    scroll-snap-align: center;
+  }
+  :global(html:not(.motion)) .work-count {
+    display: none;
+  }
+
+  /* ---------- In practice ---------- */
+  /* The logo's letters sit lower than its spark, so it needs ~1.3em to match the words beside it. */
+  :global(.practice-logo) {
+    display: block;
+    height: 1.3em;
+    width: auto;
+    margin: 0 0 0.12em -0.04em;
+  }
+  /* The final sheet: slides up over the last service card. */
+  .practice {
+    position: relative;
+    z-index: 3;
+    overflow-x: clip; /* the drifting colour shapes never push the page sideways */
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: 0 -30px 60px -30px color-mix(in srgb, var(--color-ink) 35%, transparent);
+  }
+  .practice-stage {
+    position: relative;
+  }
+  .practice-pic {
+    position: relative;
+    z-index: 1;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border: 6px solid var(--color-ink);
+    border-radius: var(--radius-md);
+    background: var(--color-paper);
+    rotate: -4deg;
+    box-shadow: 0 40px 80px -40px color-mix(in srgb, var(--color-ink) 55%, transparent);
+  }
+  .pp-film {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .pp-sound {
+    position: absolute;
+    right: 0.75rem;
+    top: 0.75rem; /* top corner: the film's captions sit at the bottom */
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    transition:
+      background-color 200ms ease,
+      color 200ms ease,
+      transform 140ms var(--ease-out);
+  }
+  .pp-sound:active {
+    transform: scale(0.96);
+  }
+  .pp-sound[aria-pressed='true'] {
+    background: var(--color-lime);
+    color: var(--color-ink);
+  }
+  /* Cut-paper shapes: flat colour under the paper grain, slowly wandering and changing shape. */
+  .pp-blobs {
+    position: absolute;
+    inset: -2rem;
+    pointer-events: none;
+  }
+  .blob {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: calc(var(--s) * 0.5);
+    aspect-ratio: 1;
+    border: 3px solid var(--color-ink);
+    border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+    background: url('/paper.webp') 0 0 / 736px, var(--c);
+    background-blend-mode: multiply;
+    rotate: var(--r);
+  }
+  @media (min-width: 768px) {
+    .blob {
+      width: var(--s);
+    }
+    .pp-sound {
+      font-size: 0.8rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .blob {
+      animation: wander var(--d) ease-in-out infinite alternate;
+    }
+    .blob:nth-child(2n) {
+      animation-direction: alternate-reverse;
+    }
+  }
+  @keyframes wander {
+    0% {
+      translate: 0 0;
+      rotate: var(--r);
+      border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+    }
+    33% {
+      translate: 2.5rem -1.5rem;
+      border-radius: 58% 42% 38% 62% / 55% 38% 62% 45%;
+    }
+    66% {
+      translate: -1.5rem 2rem;
+      border-radius: 36% 64% 52% 48% / 62% 54% 46% 38%;
+    }
+    100% {
+      translate: 1.5rem 1rem;
+      rotate: calc(var(--r) + 40deg);
+      border-radius: 61% 39% 45% 55% / 39% 61% 39% 61%;
+    }
+  }
+
+  /* ---------- The road (lime) ---------- */
+  .road {
+    position: relative;
+    z-index: 2;
+    overflow: clip;
+    /* Runs under the closing section's rounded corners so nothing shows between the two blocks. */
+    margin-bottom: calc(-1 * var(--radius-lg));
+    padding-bottom: var(--radius-lg);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .road :focus-visible {
+    outline-color: var(--color-ink);
+  }
+  .road-stage {
+    position: relative;
+    padding-block: 3rem 6rem;
+  }
+  .road-svg,
+  .road-dot {
+    display: none;
+  }
+  .road-steps {
+    position: relative;
+    display: grid;
+    gap: 2.5rem;
+  }
+  /* Phones: a straight rail down the left, filled to mid-screen as you scroll, with a glowing tip. */
+  .road-rail {
+    position: absolute;
+    left: calc(clamp(1.25rem, 4vw, 3rem) + 0.45rem - 1.5px);
+    top: 3rem;
+    bottom: 6rem;
+    width: 3px;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--color-ink) 18%, transparent);
+  }
+  .road-rail i {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--color-ink);
+    transform-origin: top;
+    scale: 1 var(--p, 1);
+  }
+  :global(.rail-on) .road-copy > * {
+    opacity: 0.3;
+    transition: opacity 400ms ease;
+  }
+  :global(.rail-on) .road-step.is-on .road-copy > * {
+    opacity: 1;
+  }
+  :global(.rail-on) .road-pin {
+    position: relative;
+    z-index: 1;
+    background: var(--color-lime);
+    box-shadow: inset 0 0 0 2.5px var(--color-ink);
+    transition: background-color 300ms ease;
+  }
+  :global(.rail-on) .road-step.is-on .road-pin {
+    background: var(--color-ink);
+  }
+  .road-step {
+    display: flex;
+    gap: 1rem;
+  }
+  .road-pin {
+    flex-shrink: 0;
+    width: 0.9rem;
+    height: 0.9rem;
+    margin-top: 0.35rem;
+    border-radius: 99px;
+    background: var(--color-ink);
+  }
+  .road-copy {
+    max-width: 22rem;
+  }
+  .road-tag {
+    display: inline-block;
+    margin-top: 0.75rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--color-ink) 10%, transparent);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  @media (min-width: 900px) {
+    .road-rail {
+      display: none;
+    }
+    .road-stage {
+      height: 140svh;
+      min-height: 76rem;
+      padding: 0;
+      margin-bottom: 4rem;
+    }
+    .road-svg {
+      display: block;
+      position: absolute;
+      inset: 0 clamp(1.25rem, 4vw, 3rem);
+      width: calc(100% - 2 * clamp(1.25rem, 4vw, 3rem));
+      height: 100%;
+      overflow: visible;
+    }
+    .road-ghost,
+    .road-line {
+      fill: none;
+      stroke-linecap: round;
+    }
+    /* The ghost keeps a crisp screen-space dot pattern; the drawn line stays in path units so its dash
+       (how much is drawn) lines up exactly with the tip position from getPointAtLength. */
+    .road-ghost {
+      vector-effect: non-scaling-stroke;
+    }
+    .road-ghost {
+      stroke: color-mix(in srgb, var(--color-ink) 35%, transparent);
+      stroke-width: 2;
+      stroke-dasharray: 2 10;
+    }
+    .road-line {
+      stroke: var(--color-ink);
+      stroke-width: 4.5;
+    }
+    .road-steps {
+      position: absolute;
+      inset: 0 clamp(1.25rem, 4vw, 3rem);
+      display: block;
+    }
+    .road-step {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      translate: -0.6rem -0.6rem;
+    }
+    .road-step.is-left {
+      flex-direction: row-reverse;
+      translate: calc(-100% + 0.6rem) -0.6rem;
+      text-align: right;
+    }
+    .road-pin {
+      width: 1.2rem;
+      height: 1.2rem;
+      margin: 0;
+      background: var(--color-lime);
+      box-shadow: inset 0 0 0 2.5px var(--color-ink);
+      transition:
+        background-color 300ms ease,
+        scale 400ms cubic-bezier(0.34, 1.6, 0.64, 1);
+    }
+    .road-copy {
+      width: min(21rem, 32vw);
+      margin-top: -0.5rem;
+    }
+    .road-copy :global(.t-h2) {
+      font-size: clamp(2.25rem, 3.6vw, 3.5rem);
+    }
+    /* Steps wait faded and slightly off to the side; they slide in when the line reaches them. */
+    :global(html.motion) .road-copy {
+      translate: 1.25rem 0;
+      transition: translate 700ms var(--ease-out);
+    }
+    :global(html.motion) .road-copy > * {
+      opacity: 0.28;
+      transition: opacity 500ms ease;
+    }
+    :global(html.motion) .road-step.is-on .road-copy > * {
+      opacity: 1;
+    }
+    :global(html.motion) .road-step.is-left .road-copy {
+      translate: -1.25rem 0;
+    }
+    :global(html.motion) .road-step.is-on .road-copy {
+      translate: 0 0;
+    }
+    .road-step.is-on .road-pin,
+    :global(html:not(.motion)) .road-pin {
+      background: var(--color-ink);
+      scale: 1.25;
+    }
+    :global(html.motion) .road-dot {
+      display: block;
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 2;
+      width: 1.4rem;
+      height: 1.4rem;
+      margin: -0.7rem 0 0 -0.7rem;
+      border-radius: 99px;
+      background: var(--color-white);
+      box-shadow:
+        0 0 0 4px var(--color-ink),
+        0 0 24px 8px rgb(255 255 255 / 0.7);
+    }
+    /* A ring that keeps pulsing out of the tip. */
+    :global(html.motion) .road-dot::after {
+      content: '';
+      position: absolute;
+      inset: -0.8rem;
+      border-radius: 99px;
+      border: 2px solid var(--color-ink);
+      animation: ring 1.6s var(--ease-out) infinite;
+    }
+    @keyframes ring {
+      from {
+        scale: 0.4;
+        opacity: 0.8;
+      }
+      to {
+        scale: 1.6;
+        opacity: 0;
+      }
+    }
+  }
+</style>

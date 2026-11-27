@@ -1,0 +1,129 @@
+---
+import Spark from './Spark.astro';
+import { site } from '../site';
+
+interface Props {
+  heading?: string;
+}
+const { heading = 'We make the internet less boring' } = Astro.props;
+---
+
+<section class="cta bg-tex text-ink" aria-labelledby="cta-h">
+  <Spark class="cta-spark" />
+  <div class="wrap section relative">
+    {/* Same destination as the Book a call button below, so it's hidden from keyboard and screen readers. */}
+    <a href={site.bookingUrl} class="cta-badge" aria-hidden="true" tabindex="-1" data-magnetic>
+      <svg viewBox="0 0 200 200" class="cta-ring">
+        <defs><path id="cta-circle" d="M100 100 m-78 0 a78 78 0 1 1 156 0 a78 78 0 1 1 -156 0" /></defs>
+        <text><textPath href="#cta-circle">BOOK A CALL ✦ LET'S TALK ✦ BOOK A CALL ✦ LET'S TALK ✦</textPath></text>
+      </svg>
+      <span class="cta-arrow">→</span>
+    </a>
+    <h2 id="cta-h" class="t-display max-w-[14ch]">
+      <span data-jiggle={heading}>{heading}</span><span class="pt" aria-hidden="true"></span>
+    </h2>
+    <div class="mt-14 grid gap-10 md:grid-cols-12">
+      <p class="t-lead text-ink-2 md:col-span-5">
+        Got a brand that deserves more attention? Tell us where you are and where you want to be. We'll tell you
+        honestly if we can help.
+      </p>
+      <div class="flex flex-col items-start gap-8 md:col-span-6 md:col-start-7">
+        <a href={`mailto:${site.email}`} class="cta-mail t-h2 break-all">{site.email}</a>
+        <a href={site.bookingUrl} class="btn-arrow btn-arrow-lg" data-magnetic><span class="arrow-box" aria-hidden="true">→</span><span>Book a call</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta {
+    position: relative;
+    z-index: 2;
+    overflow: clip;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  :global(.cta-spark) {
+    position: absolute;
+    width: min(60vw, 40rem);
+    right: -8vw;
+    bottom: -12vw;
+    color: var(--color-lime);
+    opacity: 0.35;
+    transform: rotate(160deg);
+  }
+  .cta-badge {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .cta-badge {
+      position: absolute;
+      top: clamp(4rem, 8vw, 7rem);
+      right: clamp(2rem, 8vw, 9rem);
+      display: grid;
+      place-items: center;
+      width: 12rem;
+      height: 12rem;
+      border-radius: 999px;
+      background: var(--color-ink);
+      color: var(--color-paper);
+      transition: background-color 250ms ease;
+    }
+  }
+  .cta-ring {
+    position: absolute;
+    inset: 0;
+    animation: cta-spin 16s linear infinite;
+  }
+  .cta-ring text {
+    font: 700 13.5px var(--font-sans);
+    letter-spacing: 0.18em;
+    fill: currentColor;
+  }
+  .cta-arrow {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 999px;
+    background: var(--color-lime);
+    color: var(--color-ink);
+    font-size: 1.6rem;
+    transition: rotate 400ms var(--ease-out);
+  }
+  @keyframes cta-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cta-badge:hover .cta-ring {
+      animation-duration: 5s;
+    }
+    .cta-badge:hover .cta-arrow {
+      rotate: -45deg;
+    }
+  }
+  .cta :global(.jc) {
+    display: inline-block;
+  }
+  .cta :global(.jw) {
+    white-space: nowrap;
+  }
+  .btn-lg {
+    min-height: 4rem;
+    padding-inline: 2.25rem;
+    font-size: 1.125rem;
+  }
+  .cta-mail {
+    background: linear-gradient(var(--color-lime), var(--color-lime)) 0 100% / 0% 4px no-repeat;
+    transition: background-size 350ms var(--ease-out);
+  }
+  .cta-mail:focus-visible {
+    background-size: 100% 4px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cta-mail:hover {
+      background-size: 100% 4px;
+    }
+  }
+</style>

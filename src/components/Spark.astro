@@ -1,0 +1,50 @@
+---
+// The logo's spark (dot + rays), drawn large as a decorative graphic.
+const { class: cls = '' } = Astro.props;
+---
+
+<svg class={`spark ${cls}`} viewBox="0 0 400 400" fill="none" aria-hidden="true" data-spark>
+  <g stroke="currentColor" stroke-width="22" stroke-linecap="round">
+    <path d="M200 118 V40" pathLength="1"></path>
+    <path d="M148 132 L104 72" pathLength="1"></path>
+    <path d="M252 132 L296 72" pathLength="1"></path>
+    <path d="M118 176 L50 150" pathLength="1"></path>
+    <path d="M282 176 L350 150" pathLength="1"></path>
+  </g>
+  <circle cx="200" cy="215" r="46" fill="currentColor"></circle>
+</svg>
+
+<style>
+  .spark path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    animation: ray 700ms var(--ease-out) both;
+    animation-delay: calc(var(--base, 300ms) + var(--k, 0) * 60ms);
+  }
+  .spark path:nth-child(2),
+  .spark path:nth-child(3) {
+    --k: 1;
+  }
+  .spark path:nth-child(4),
+  .spark path:nth-child(5) {
+    --k: 2;
+  }
+  .spark circle {
+    transform-origin: 200px 215px;
+    animation: dot 700ms cubic-bezier(0.34, 1.6, 0.64, 1) both;
+    animation-delay: var(--base, 200ms);
+  }
+  :global(.intro) .spark {
+    --base: 1050ms;
+  }
+  @keyframes ray {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes dot {
+    from {
+      transform: scale(0.2);
+    }
+  }
+</style>

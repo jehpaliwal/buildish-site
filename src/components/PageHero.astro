@@ -1,0 +1,33 @@
+---
+// Top of every inner page: breadcrumb trail, optional label, the page's one H1, an optional lead, then a slot
+// for buttons. The H1 words rise in (motion.ts → rise).
+interface Props {
+  crumbs: { name: string; href?: string }[];
+  label?: string;
+  title: string;
+  lead?: string;
+}
+const { crumbs, label, title, lead } = Astro.props;
+---
+
+<section class="wrap pt-32 pb-16 md:pt-40 md:pb-24">
+  <nav aria-label="Breadcrumb" class="text-sm text-ink-2">
+    <ol class="flex flex-wrap gap-2">
+      {
+        crumbs.map((c) =>
+          c.href ? (
+            <li>
+              <a href={c.href} class="link">{c.name}</a> /
+            </li>
+          ) : (
+            <li aria-current="page">{c.name}</li>
+          ),
+        )
+      }
+    </ol>
+  </nav>
+  {label && <p class="t-label mt-10 text-ink-2">{label}</p>}
+  <h1 class:list={['t-display max-w-[16ch]', label ? 'mt-4' : 'mt-10']} data-rise>{title}</h1>
+  {lead && <p class="t-lead mt-8 max-w-[46ch] text-ink-2">{lead}</p>}
+  <slot />
+</section>

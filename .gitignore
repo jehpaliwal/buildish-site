@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+.DS_Store
+.claude/settings.local.json
+
+# Film masters (large binaries; the web cut lives in public/film/)
+film/*.mp4
+film/*.wav
+
+# Installed Claude skills (reinstallable from skills-lock.json)
+.claude/skills/

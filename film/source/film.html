@@ -1,0 +1,720 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>build.ish — the short</title>
+<style>
+  @font-face { font-family: Hand; font-weight: 700; src: url('node_modules/@fontsource/caveat/files/caveat-latin-700-normal.woff2') format('woff2'); }
+  @font-face { font-family: Hand; font-weight: 600; src: url('node_modules/@fontsource/caveat/files/caveat-latin-600-normal.woff2') format('woff2'); }
+  html, body { margin: 0; background: #111; }
+  canvas { display: block; width: 100vw; height: auto; max-width: 1920px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// build.ish — a 45s paper stop-motion short. Everything is a pure function of time: window.seek(t) draws frame t.
+// Lines "boil" (re-jitter) 12 times a second; movement itself is continuous so motion blur can follow it.
+const W = 1920, H = 1080, FLOOR = 860, DUR = 45;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+let T = 0, BF = 0, SID = 0, P, paperPat;
+
+const COLD = { bg: '#d3d2cd', ink: '#3d3d3c', fill: '#e7e6e1', fill2: '#c6c5bf', skin: '#cfcbc3', hair: '#5d5d5b', dress: '#8f8f8c', apron: '#e7e6e1', acc: '#a3a3a0', accD: '#8a8a87', people: ['#9a9a97', '#b1b0ac', '#858582', '#a6a5a1'] };
+const WARM = { bg: '#f1e3c4', ink: '#221c17', fill: '#fbf4e3', fill2: '#ead9b5', skin: '#d79f78', hair: '#2e221b', dress: '#34414d', apron: '#fbf4e3', acc: '#6ce406', accD: '#4fae00', people: ['#34414d', '#8c7b67', '#a7876a', '#5d5148', '#6f7f8c'] };
+
+window.ready = (async () => {
+  const img = new Image();
+  img.src = 'paper.webp';
+  await img.decode();
+  paperPat = ctx.createPattern(img, 'repeat');
+  await document.fonts.load('700 80px Hand');
+  await document.fonts.load('600 60px Hand');
+  return true;
+})();
+
+// ---------- maths ----------
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, p) => a + (b - a) * p;
+const expOut = (p) => (p >= 1 ? 1 : 1 - Math.pow(2, -10 * clamp(p)));
+const expIn = (p) => (p <= 0 ? 0 : Math.pow(2, 10 * (clamp(p) - 1)));
+const expInOut = (p) => { p = clamp(p); return p === 0 ? 0 : p === 1 ? 1 : p < 0.5 ? Math.pow(2, 20 * p - 10) / 2 : (2 - Math.pow(2, -20 * p + 10)) / 2; };
+// Damped spring 0 → 1 (with overshoot), dt in seconds since the trigger.
+const spring = (dt, k = 7, w = 14) => (dt <= 0 ? 0 : 1 - Math.exp(-k * dt) * Math.cos(w * dt));
+// A pose value that holds `a`, then eases to `b` between t0 and t1.
+const go = (t, t0, t1, a, b, ease = expInOut) => lerp(a, b, ease(seg(t, t0, t1)));
+function hash(a, b = 0) {
+  let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967295;
+}
+
+// ---------- sketchy drawing ----------
+const J = 1.7; // boil amplitude in px
+function path(pts, close, id) {
+  const sid = id ?? ++SID;
+  const p = pts.map(([x, y], i) => [x + (hash(sid * 131 + i * 2, BF) - 0.5) * 2 * J, y + (hash(sid * 131 + i * 2 + 1, BF) - 0.5) * 2 * J]);
+  ctx.beginPath();
+  if (p.length < 3) {
+    ctx.moveTo(p[0][0], p[0][1]);
+    for (let i = 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]);
+    if (close) ctx.closePath();
+    return;
+  }
+  const m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  if (close) {
+    const s = m(p[p.length - 1], p[0]);
+    ctx.moveTo(s[0], s[1]);
+    for (let i = 0; i < p.length; i++) {
+      const q = m(p[i], p[(i + 1) % p.length]);
+      ctx.quadraticCurveTo(p[i][0], p[i][1], q[0], q[1]);
+    }
+    ctx.closePath();
+  } else {
+    ctx.moveTo(p[0][0], p[0][1]);
+    for (let i = 1; i < p.length - 1; i++) {
+      const q = m(p[i], p[i + 1]);
+      ctx.quadraticCurveTo(p[i][0], p[i][1], q[0], q[1]);
+    }
+    ctx.lineTo(p[p.length - 1][0], p[p.length - 1][1]);
+  }
+}
+function shape(pts, { fill, stroke = P.ink, w = 4, close = true, sketch = true } = {}) {
+  path(pts, close);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (!stroke) return;
+  ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.stroke();
+  if (sketch) { // a second, fainter pencil pass that never quite lines up
+    ctx.save(); ctx.globalAlpha *= 0.35; path(pts, close); ctx.lineWidth = w * 0.6; ctx.stroke(); ctx.restore();
+  }
+}
+// Corners doubled (stay sharp), long edges subdivided (so they wobble too).
+function poly(c, closed = true) {
+  const o = [];
+  for (let i = 0; i < c.length; i++) {
+    const v = c[i];
+    o.push(v, v);
+    if (!closed && i === c.length - 1) break;
+    const b = c[(i + 1) % c.length];
+    const k = Math.floor(Math.hypot(b[0] - v[0], b[1] - v[1]) / 110);
+    for (let j = 1; j <= k; j++) o.push([lerp(v[0], b[0], j / (k + 1)), lerp(v[1], b[1], j / (k + 1))]);
+  }
+  return o;
+}
+const rect = (x, y, w, h) => poly([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]);
+function ell(cx, cy, rx, ry, n = 18) {
+  const o = [];
+  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; o.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]); }
+  return o;
+}
+function rrect(x, y, w, h, r) {
+  const o = [];
+  const c = [[x + w - r, y + r, -Math.PI / 2], [x + w - r, y + h - r, 0], [x + r, y + h - r, Math.PI / 2], [x + r, y + r, Math.PI]];
+  for (const [cx, cy, a0] of c) for (let i = 0; i <= 4; i++) { const a = a0 + (i / 4) * (Math.PI / 2); o.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
+  return o;
+}
+const line = (x1, y1, x2, y2, w = 4, col) => shape(poly([[x1, y1], [x2, y2]], false), { close: false, w, stroke: col || P.ink });
+function limb(pts, col, w = 15) { // outlined limb: ink under, colour on top, same wobble
+  const id = ++SID;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  path(pts, false, id); ctx.strokeStyle = P.ink; ctx.lineWidth = w; ctx.stroke();
+  path(pts, false, id); ctx.strokeStyle = col; ctx.lineWidth = w - 7; ctx.stroke();
+}
+
+// Hand-lettered text: every glyph sits slightly off and re-settles each boil frame.
+function htext(str, x, y, size, { align = 'center', col = P.ink, weight = 700, alpha = 1, tint = {} } = {}) {
+  ctx.save();
+  ctx.font = `${weight} ${size}px Hand`;
+  ctx.fillStyle = col; ctx.globalAlpha *= alpha; ctx.textBaseline = 'alphabetic';
+  const ws = [...str].map((ch) => ctx.measureText(ch).width);
+  const total = ws.reduce((a, b) => a + b, 0);
+  let cx = align === 'center' ? x - total / 2 : align === 'right' ? x - total : x;
+  [...str].forEach((ch, i) => {
+    const k = SID * 7 + i;
+    ctx.save();
+    ctx.fillStyle = tint[i] || col;
+    ctx.translate(cx + ws[i] / 2, y + (hash(k, BF + 991) - 0.5) * size * 0.05);
+    ctx.rotate((hash(k + 3, BF + 17) - 0.5) * 0.07);
+    ctx.fillText(ch, -ws[i] / 2, 0);
+    ctx.restore();
+    cx += ws[i];
+  });
+  SID++;
+  ctx.restore();
+  return total;
+}
+// Sum of glyph widths: matches how htext lays letters out (no kerning).
+function textWidth(str, size, weight = 700) { ctx.save(); ctx.font = `${weight} ${size}px Hand`; const w = [...str].reduce((a, ch) => a + ctx.measureText(ch).width, 0); ctx.restore(); return w; }
+
+// ---------- paper ----------
+function paper(pal) {
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.translate(-hash(BF, 5) * 14, -hash(BF, 9) * 14); // the sheet shifts a hair each frame, like re-shot paper
+  ctx.fillStyle = paperPat; ctx.fillRect(0, 0, W + 30, H + 30);
+  ctx.restore();
+}
+const floor = (x1 = 60, x2 = 1860) => line(x1, FLOOR, x2, FLOOR, 4);
+
+// ---------- characters ----------
+// Mira, the shop founder. Feet are the origin, so leaning and squashing never slide her feet.
+function mira(x, y, o = {}) {
+  const { s = 1.2, f = 1, lean = 0, sq = 1, armF = 0.25, armB = -0.15, look = 0, lookY = 0, head = 0, smile = 0, mouth = 0, shrug = 0, hop = 0, wind = 0, propF } = o;
+  ctx.save();
+  ctx.translate(x, y - hop);
+  ctx.scale((f * s) / Math.sqrt(sq), s * sq);
+  ctx.rotate(lean);
+  shape(ell(-22, -3, 17, 7), { fill: P.ink, w: 3 });
+  shape(ell(24, -3, 17, 7), { fill: P.ink, w: 3 });
+  line(-16, -86, -18, -6, 8); line(16, -86, 18, -6, 8);
+  const sy = -200 - shrug * 14;
+  arm(-26, sy + 8, armB, null);
+  shape(poly([[-34, sy], [34, sy], [54, -72], [-54, -72]]), { fill: P.dress });
+  shape(poly([[-22, sy + 34], [24, sy + 34], [34, -84], [-32, -84]]), { fill: P.apron, w: 3 });
+  // head
+  ctx.save();
+  ctx.translate(4 + head * 4, sy - 50 + shrug * 4);
+  ctx.rotate(head * 0.18);
+  shape(ell(-14, -50, 20 + wind * 3, 18), { fill: P.hair });
+  shape(ell(-6, -4, 48, 48), { fill: P.hair });
+  shape(ell(8, 4, 40, 41), { fill: P.skin });
+  const ex = 6 + look * 9, ey = -2 + lookY * 7;
+  ctx.fillStyle = P.ink;
+  for (const dx of [0, 22]) shape(ell(ex + dx, ey, 4.5, 5.5, 8), { fill: P.ink, w: 1, sketch: false });
+  if (mouth > 0.05) shape(ell(18, 22, 7, 5 + mouth * 9, 10), { fill: P.ink, w: 2, sketch: false });
+  else {
+    path([[8, 20], [18, 20 + smile * 9], [28, 20]], false);
+    ctx.strokeStyle = P.ink; ctx.lineWidth = 3.5; ctx.stroke();
+  }
+  ctx.restore();
+  arm(26, sy + 8, armF, propF);
+  ctx.restore();
+}
+// Arm angle: 0 hangs down, +π/2 points forward, π points up.
+function arm(sx, sy, a, prop) {
+  const L = 90;
+  const hx = sx + Math.sin(a) * L, hy = sy + Math.cos(a) * L;
+  const mx = sx + Math.sin(a) * L * 0.5 + Math.cos(a) * 9, my = sy + Math.cos(a) * L * 0.5 - Math.sin(a) * 9;
+  limb([[sx, sy], [mx, my], [hx, hy]], P.dress, 17);
+  if (prop) { ctx.save(); ctx.translate(hx, hy); prop(a); ctx.restore(); }
+  shape(ell(hx, hy, 11, 11, 10), { fill: P.skin, w: 3 });
+}
+// A generic passer-by: capsule body, round head, dot eyes.
+function person(x, y, o = {}) {
+  const { s = 1, f = 1, col = P.people[0], walk = 0, look = 0, smile = 0, hop = 0, armUp = 0, eyesShut = false, sq = 1 } = o;
+  ctx.save();
+  ctx.translate(x, y - hop);
+  ctx.scale((f * s) / Math.sqrt(sq), s * sq);
+  const sw = Math.sin(walk * Math.PI * 2) * 14 * (walk ? 1 : 0);
+  line(-10, -70, -10 + sw, -4, 8); line(10, -70, 10 - sw, -4, 8);
+  shape(rrect(-30, -190, 60, 125, 24), { fill: col });
+  limb([[20, -170], [24 + armUp * 20, -130 - armUp * 60], [26 + armUp * 26, -100 - armUp * 110]], col, 15);
+  shape(ell(4, -228, 34, 34), { fill: P.skin });
+  if (eyesShut) { line(8 + look * 6, -230, 18 + look * 6, -230, 3); }
+  else for (const dx of [0, 17]) shape(ell(6 + dx + look * 7, -232, 3.8, 4.6, 8), { fill: P.ink, w: 1, sketch: false });
+  path([[10, -212], [17, -212 + smile * 7], [24, -212]], false); ctx.strokeStyle = P.ink; ctx.lineWidth = 3; ctx.stroke();
+  ctx.restore();
+}
+function dog(x, y, wag = 0, s = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  for (const lx of [-34, -18, 20, 34]) line(lx, -30, lx, 0, 7);
+  line(-48, -52, -76, -78 + Math.sin(wag) * 10, 7);
+  shape(ell(0, -48, 52, 24), { fill: P.people[1] });
+  shape(ell(56, -76, 24, 22), { fill: P.people[1] });
+  shape(ell(48, -92, 9, 16), { fill: P.people[3] });
+  shape(ell(64, -80, 3.5, 4, 8), { fill: P.ink, w: 1, sketch: false });
+  shape(ell(80, -70, 6, 5, 8), { fill: P.ink, w: 1, sketch: false });
+  ctx.restore();
+}
+function gear(x, y, r, rot, col = P.acc) {
+  const o = [], n = 9;
+  for (let i = 0; i < n * 4; i++) { const a = rot + (i / (n * 4)) * Math.PI * 2; const rr = i % 4 < 2 ? r : r * 0.76; o.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]); }
+  shape(o, { fill: col, w: 3.5 });
+  shape(ell(x, y, r * 0.28, r * 0.28, 10), { fill: P.fill, w: 3 });
+}
+// Tip at (x, y); the body leans by `ang` (radians from straight up).
+function pencil(x, y, ang = 0.5, sq = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(1, sq);
+  shape(poly([[0, 0], [-8, -20], [8, -20]]), { fill: P.ink, w: 2 });
+  shape(poly([[-8, -20], [8, -20], [20, -64], [-20, -64]]), { fill: '#e9c99c', w: 3 });
+  shape(poly([[-20, -64], [20, -64], [20, -300], [-20, -300]]), { fill: WARM.acc, w: 3.5 });
+  line(-6, -70, -6, -294, 2.5, WARM.accD); line(7, -70, 7, -294, 2.5, WARM.accD);
+  shape(poly([[-21, -300], [21, -300], [21, -326], [-21, -326]]), { fill: '#b9b3a6', w: 3 });
+  shape(rrect(-20, -352, 40, 30, 10), { fill: '#efe5d1', w: 3 });
+  ctx.restore();
+}
+
+// The shop. Same geometry everywhere (and the pencil traces exactly these lines in shot 6).
+function shopGeo(x, b, w, h) {
+  return {
+    body: [[x, b], [x, b - 0.83 * h], [x + w, b - 0.83 * h], [x + w, b]],
+    roof: [[x - 0.045 * w, b - 0.83 * h], [x + 0.06 * w, b - h], [x + 0.94 * w, b - h], [x + 1.045 * w, b - 0.83 * h]],
+    door: [[x + 0.68 * w, b], [x + 0.68 * w, b - 0.47 * h], [x + 0.88 * w, b - 0.47 * h], [x + 0.88 * w, b]],
+    win: [[x + 0.09 * w, b - 0.13 * h], [x + 0.09 * w, b - 0.49 * h], [x + 0.56 * w, b - 0.49 * h], [x + 0.56 * w, b - 0.13 * h], [x + 0.09 * w, b - 0.13 * h]],
+    awn: [[x + 0.06 * w, b - 0.64 * h], [x + 0.94 * w, b - 0.64 * h]],
+  };
+}
+function shop(x, b, w, h, { sign = "MIRA'S", open = false } = {}) {
+  const g = shopGeo(x, b, w, h);
+  shape(poly(g.body), { fill: P.fill });
+  shape(poly(g.roof), { fill: P.fill2 });
+  shape(poly(g.win.slice(0, 4)), { fill: P.bg });
+  line(lerp(g.win[0][0], g.win[2][0], 0.5), g.win[1][1], lerp(g.win[0][0], g.win[2][0], 0.5), g.win[0][1], 3);
+  shape(poly(g.door), { fill: open ? P.ink : P.fill2 });
+  // awning: stripes + scallops
+  const ax0 = g.awn[0][0], ax1 = g.awn[1][0], ay = g.awn[0][1], ah = 0.09 * h, n = 8, sw = (ax1 - ax0) / n;
+  for (let i = 0; i < n; i++) {
+    const c = i % 2 ? P.fill : P.acc;
+    const x0 = ax0 + i * sw;
+    const pts = [[x0, ay], [x0 + sw, ay], [x0 + sw, ay + ah]];
+    for (let k = 1; k < 6; k++) { const a = (k / 6) * Math.PI; pts.push([x0 + sw / 2 + Math.cos(a) * sw / 2, ay + ah + Math.sin(a) * sw * 0.35]); }
+    pts.push([x0, ay + ah]);
+    shape(pts, { fill: c, w: 3 });
+  }
+  if (sign) htext(sign, x + w / 2, b - 0.865 * h, h * 0.12, { col: P.ink });
+}
+
+// Speech bubble with a tail from its bottom edge to (tx, ty).
+function bubble(x, y, w, h, tx, ty) {
+  const bx = clamp(tx - 30, x + 40, x + w - 90);
+  shape([[bx, y + h - 8], [tx, ty], [bx + 50, y + h - 8]], { fill: P.fill, stroke: null });
+  shape(rrect(x, y, w, h, Math.min(h / 2, 38)), { fill: P.fill, w: 4 });
+  shape([[bx + 2, y + h - 10], [bx + 48, y + h - 10], [bx + 48, y + h + 3], [bx + 2, y + h + 3]], { fill: P.fill, stroke: null, sketch: false });
+  line(bx, y + h, tx, ty, 4); line(tx, ty, bx + 50, y + h, 4);
+}
+
+// ---------- captions ----------
+// Narration (first person, as build.ish). Same lines go to narration.txt with these exact times.
+const LINES = [
+  [0.3, 3.8, "Hey, we're build.ish. This is Mira. Her shop's lovely."],
+  [4.3, 8.3, 'But nobody can find it. She tried shouting on social.'],
+  [8.8, 12.8, 'She built a website herself. It folded.'],
+  [13.3, 16.8, 'She paid for ads. The wind had other plans.'],
+  [17.4, 19.9, "That's where we come in."],
+  [20.2, 23.9, 'We build websites and Shopify stores that hold up and sell.'],
+  [24.2, 27.4, 'SEO, so search points people to her door.'],
+  [27.7, 30.9, 'AI search, so when someone asks, the answer is her.'],
+  [31.2, 34.4, 'Google and Meta ads that only land on people who want this.'],
+  [34.7, 37.9, 'And AI automation for the chores nobody misses.'],
+  [38.2, 41.4, "Now customers find her. That's the whole job."],
+  [41.7, 43.4, 'build.ish. buildish.co', true], // spoken over the end card, no caption
+];
+window.LINES = LINES;
+function caption(t) {
+  const l = LINES.find(([a, b]) => t >= a && t < b);
+  if (!l || l[3]) return;
+  const size = 70, maxW = 1500;
+  let rows = [l[2]];
+  if (textWidth(l[2], size) > maxW) { // split at the word nearest the middle
+    const words = l[2].split(' ');
+    let best = 1, bd = 1e9;
+    for (let i = 1; i < words.length; i++) { const d = Math.abs(textWidth(words.slice(0, i).join(' '), size) - textWidth(words.slice(i).join(' '), size)); if (d < bd) { bd = d; best = i; } }
+    rows = [words.slice(0, best).join(' '), words.slice(best).join(' ')];
+  }
+  const w = Math.max(...rows.map((r) => textWidth(r, size))) + 80, h = 34 + rows.length * 74;
+  const sp = spring(t - l[0], 9, 18);
+  ctx.save();
+  ctx.translate(W / 2, 1040 - h / 2);
+  ctx.scale(0.85 + 0.15 * sp, 0.85 + 0.15 * sp);
+  ctx.rotate((hash(Math.floor(l[0] * 10), 3) - 0.5) * 0.02);
+  shape(rrect(-w / 2, -h / 2, w, h, 14), { fill: P.fill, w: 3.5 });
+  rows.forEach((r, i) => htext(r, 0, -h / 2 + 72 + i * 74, size));
+  ctx.restore();
+}
+
+// ---------- shots ----------
+// Stroke reveal: draws the first p (0–1) of a list of open polylines, returns the pencil tip.
+function reveal(lines, p, w = 5) {
+  const lens = lines.map((pts) => pts.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]), 0));
+  let left = p * lens.reduce((a, b) => a + b, 0), tip = lines[0][0];
+  for (let k = 0; k < lines.length && left > 0; k++) {
+    const pts = lines[k], out = [pts[0]];
+    for (let i = 1; i < pts.length && left > 0; i++) {
+      const a = pts[i - 1], b = pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const f = Math.min(1, left / L);
+      const q = [lerp(a[0], b[0], f), lerp(a[1], b[1], f)];
+      out.push(q); tip = q; left -= L;
+    }
+    shape(poly(out, false), { close: false, w });
+  }
+  return tip;
+}
+
+// 1 · Cold street. Mira looks out: eyes first, then head; then she slumps and reaches for the megaphone.
+function s1(t) {
+  floor();
+  line(300, FLOOR, 300, 430, 7); shape(ell(300, 420, 34, 20), { fill: P.fill2 }); // lamp post
+  shop(1180, FLOOR, 460, 420);
+  const look = go(t, 0.7, 0.85, 0, 1, expOut), head = go(t, 0.85, 1.25, 0, 1);
+  const slump = go(t, 2.7, 3.2, 0, 1);
+  mira(1020, FLOOR, {
+    f: -1, look: look - slump * 0.6, lookY: slump * 0.8, head: head * (1 - slump) - slump * 0.6, lean: head * 0.05 - slump * 0.04,
+    smile: lerp(0.35, -0.45, slump), sq: lerp(1, 0.95, slump), armF: go(t, 3.55, 4.0, 0.2, 1.3, expIn), armB: -0.12,
+  });
+}
+
+// 2 · The megaphone: anticipation, shout, the words fall flat. Nobody turns.
+// [word, launch time, vx, vy]: each lands on its own patch of floor; NEW! goes high and lands last, at their feet.
+const WORDS = [['BUY!', 4.8, 124, -420], ['SALE!', 4.95, 366, -330], ['NEW!', 5.1, 400, -980]];
+function wordState(i, tt) {
+  const [, , vx, vy] = WORDS[i], g = 1700, x0 = 750, y0 = 550, yf = FLOOR - 6;
+  const tl = (-vy + Math.sqrt(vy * vy + 2 * g * (yf - y0))) / g;
+  if (tt < tl) return { x: x0 + vx * tt, y: y0 + vy * tt + 0.5 * g * tt * tt, rot: tt * 5 * (i % 2 ? -1 : 1), flat: 0, tl };
+  const d = tt - tl;
+  return { x: x0 + vx * tl + vx * 0.12 * (1 - Math.exp(-d * 9)), y: yf, rot: 0, flat: d, tl };
+}
+window.WORDS_LAND = () => WORDS.map((w, i) => w[1] + wordState(i, 0).tl); // for the soundtrack
+function s2(t) {
+  floor();
+  [[1330, 0], [1500, 2], [1680, 3]].forEach(([x, c]) => person(x, FLOOR, { s: 1.15, f: 1, col: P.people[c] })); // facing away, and staying that way
+  const T2 = t + 4; // absolute time keeps the word table readable
+  const back = go(t, 0.35, 0.8, 0, 1), shout = spring(t - 0.8, 8, 16) * (t > 0.8 ? 1 : 0), droop = go(t, 3.4, 4.0, 0, 1);
+  mira(470, FLOOR, {
+    s: 1.35, f: 1, lean: -0.12 * back * (1 - shout) + 0.09 * shout * (1 - droop), sq: lerp(1, 1.05, back * (1 - shout)) - 0.04 * shout * (1 - droop),
+    mouth: t > 0.8 && t < 1.7 ? 1 - seg(t, 1.3, 1.7) : 0, smile: lerp(0.2, -0.55, droop), look: 1 - droop * 0.4, lookY: droop,
+    armF: lerp(go(t, 0, 0.35, 1.3, 2.0, expOut), 0.7, droop), armB: -0.2,
+    propF: (a) => { ctx.rotate(-a + Math.PI / 2 - (Math.PI / 2 - lerp(2.0, 0.7, droop)) * 0.4); shape(poly([[-40, -14], [70, -42], [70, 42], [-40, 14]]), { fill: P.fill, w: 4 }); },
+  });
+  WORDS.forEach(([w, t0], i) => {
+    const tt = T2 - t0;
+    if (tt < 0) return;
+    const st = wordState(i, tt);
+    ctx.save(); ctx.translate(st.x, st.y); ctx.rotate(st.rot);
+    const fl = st.flat > 0 ? 1 - 0.45 * expOut(st.flat / 0.1) + 0.12 * Math.exp(-st.flat * 10) * Math.sin(st.flat * 40) : 1;
+    ctx.scale(1 + (1 - fl) * 0.1, fl);
+    htext(w, 0, 0, 92);
+    ctx.restore();
+  });
+}
+
+// 3 · A website out of scraps: it assembles crooked, she taps it proudly, a beat, then it folds.
+const SCRAPS = [
+  [820, 300, 660, 60, 'fill2', -0.04], [820, 370, 210, 430, 'fill', 0.05], [1050, 370, 430, 220, 'fill2', -0.07],
+  [1050, 610, 300, 40, 'fill', 0.06], [1050, 670, 380, 40, 'fill', -0.05], [1050, 730, 200, 70, 'acc', 0.09],
+];
+function s3(t) {
+  floor();
+  SCRAPS.forEach(([x, y, w, h, c, r], i) => {
+    const a = spring(t - 0.1 - i * 0.2, 6, 13);
+    if (t < 0.1 + i * 0.2) return;
+    let px = lerp(x + (i % 2 ? 700 : -900), x, a), py = lerp(y - 500, y, a), rot = r * a + (1 - a) * 1.2;
+    const wob = t > 2.45 ? Math.sin((t - 2.45) * 22) * Math.exp(-(t - 2.45) * 4) * 0.05 : 0;
+    const ft = t - 3.3 - i * 0.07;
+    let cx = px + w / 2, cy = py + h / 2, sy = 1;
+    if (ft > 0) { // fold and drop: falls until its bottom edge meets the floor, then lies flat
+      const tl = Math.sqrt((2 * Math.max(10, FLOOR - (y + h))) / 2400);
+      const d = Math.min(ft, tl);
+      cy = y + h / 2 + 0.5 * 2400 * d * d; rot = r + d * 4 * (i % 2 ? 1 : -1);
+      if (ft >= tl) { cy = FLOOR - 4 - h * 0.08; rot = i % 2 ? 0.05 : -0.04; sy = 0.16; }
+    }
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot + wob);
+    ctx.scale(1, sy);
+    shape(rect(-w / 2, -h / 2, w, h), { fill: P[c], w: 4 });
+    ctx.restore();
+  });
+  const proud = go(t, 1.8, 2.25, 0, 1), tap = go(t, 2.25, 2.45, 0, 1, expIn) * (1 - go(t, 2.6, 2.9, 0, 1)), oh = go(t, 3.4, 3.7, 0, 1, expOut);
+  mira(560, FLOOR, {
+    s: 1.25, look: 0.8, lookY: -0.2 + oh * 0.4, sq: 1 + proud * 0.04 * (1 - tap) - oh * 0.03, hop: proud * 8 * (1 - tap),
+    smile: lerp(lerp(0.1, 0.7, proud), -0.7, oh), mouth: oh * 0.6, armF: lerp(lerp(0.3, 1.65, tap), 2.7, oh), armB: lerp(-0.1, -2.6, oh), lean: tap * 0.07,
+  });
+}
+
+// 4 · Coins at an ad board; a gust blows them to the wrong crowd (a sleeper and a dog).
+const COINS = 6;
+function coinPos(i, t) {
+  const t0 = 0.58 + i * 0.04, tg = 1.4, g = 900, vx = 520 + ((i * 37) % 5) * 70, vy = -470 - ((i * 3) % 6) * 55, x0 = 600, y0 = 520;
+  const tt = Math.max(0, t - t0);
+  const ballistic = (u) => [x0 + vx * u, y0 + vy * u + 0.5 * g * u * u];
+  if (t < tg) return { p: ballistic(tt), spin: tt * 8 };
+  const from = ballistic(tg - t0), target = i < 3 ? [1530 + i * 26, FLOOR - 170 - i * 8] : [1760 + (i - 3) * 22, FLOOR - 92 - (i - 3) * 6];
+  const u = expOut(seg(t, tg, tg + 1.25));
+  const mid = [lerp(from[0], target[0], 0.5) + 120, Math.min(from[1], target[1]) - 360];
+  const q = (a, b, c) => lerp(lerp(a, b, u), lerp(b, c, u), u);
+  return { p: [q(from[0], mid[0], target[0]), q(from[1], mid[1], target[1])], spin: 8 + u * 14 };
+}
+function s4(t) {
+  floor();
+  line(1100, FLOOR, 1100, 620, 9);
+  shape(rect(960, 380, 300, 240), { fill: P.fill });
+  htext('AD', 1110, 530, 110, { col: P.ink });
+  // the wrong crowd, far right
+  shape(rect(1460, FLOOR - 70, 200, 18), { fill: P.fill2 });
+  line(1480, FLOOR - 52, 1480, FLOOR, 6); line(1640, FLOOR - 52, 1640, FLOOR, 6);
+  person(1545, FLOOR - 40, { s: 0.75, f: -1, col: P.people[2], eyesShut: true, sq: 0.8 });
+  htext('z', 1600 + Math.sin(t * 2) * 6, FLOOR - 250 - (t % 1.5) * 30, 44, { alpha: 0.8 });
+  dog(1760, FLOOR, t > 3.0 ? (t - 3.0) * 26 : 0, 0.9);
+  const gust = seg(t, 1.35, 2.5);
+  if (gust > 0 && gust < 1) for (let k = 0; k < 4; k++) { // wind strokes sweep across
+    const x = lerp(-300, 2100, expInOut(gust)) - k * 160, y = 330 + k * 90;
+    shape(poly([[x - 260, y], [x - 120, y - 18], [x, y - 6]], false), { close: false, w: 4 });
+  }
+  for (let i = 0; i < COINS; i++) {
+    if (t < 0.6) break;
+    const { p, spin } = coinPos(i, t);
+    ctx.save(); ctx.translate(p[0], p[1]); ctx.scale(Math.cos(spin) * 0.8 + 0.2 * Math.sign(Math.cos(spin) || 1), 1);
+    shape(ell(0, 0, 20, 20, 12), { fill: P.fill2, w: 3.5 }); shape(ell(0, 0, 10, 10, 8), { w: 2.5 });
+    ctx.restore();
+  }
+  const wind = go(t, 0.1, 0.5, 0, 1), thr = spring(t - 0.5, 9, 13) * (t > 0.5 ? 1 : 0), blow = gust > 0 && gust < 1 ? Math.sin(gust * Math.PI) : 0, sit = go(t, 3.2, 3.8, 0, 1);
+  mira(430, FLOOR, {
+    s: 1.25, lean: -0.1 * wind * (1 - thr) + 0.06 * thr * (1 - blow) + 0.12 * blow, wind: blow,
+    armF: lerp(lerp(0.2, -1.1, wind), 2.5, thr) * (1 - sit) + 0.3 * sit, armB: -0.2, look: 0.9, lookY: lerp(-0.6 * thr, 0.9, sit),
+    smile: lerp(0.4 * thr, -0.6, Math.max(blow, sit)), sq: lerp(1, 0.86, sit), mouth: blow * 0.5,
+  });
+}
+
+// 5 · The pencil arrives: hovers, pulls up, dives, taps. Warm paper spreads from the tap.
+function s5(t) {
+  const R = expInOut(seg(t, 1.55, 2.6)) * 2300, tapX = 640;
+  const up = go(t, 1.3, 1.45, 0, 1, expOut), turn = go(t, 1.45, 1.75, 0, 1), rise = go(t, 1.6, 2.1, 0, 1);
+  const miraPose = () => mira(430, FLOOR, { s: 1.25, sq: lerp(0.86, 1, rise), look: 0.6 + up * 0.4, lookY: lerp(0.9, -0.9, up) + rise * 0.5, head: turn * 0.5 - rise * 0.3, smile: lerp(-0.6, 0.5, rise), armF: lerp(0.3, 0.6, rise), armB: -0.2 });
+  // cold world (leftovers of the failures)
+  P = COLD; floor(); line(1100, FLOOR, 1100, 620, 9); shape(rect(960, 380, 300, 240), { fill: P.fill }); htext('AD', 1110, 530, 110); miraPose();
+  if (R > 0) {
+    ctx.save();
+    path(ell(tapX, FLOOR, R, R, 36), true, 777); ctx.clip();
+    P = WARM; paper(WARM); floor(); miraPose();
+    ctx.restore();
+    P = WARM; shape(ell(tapX, FLOOR, R, R, 36), { w: 4 });
+  }
+  // pencil path: in from top-right → hover → anticipation lift → dive → tap → lift out to top-right
+  let x, y, sq = 1, ang = 0.45;
+  if (t < 0.6) { const u = expOut(t / 0.6); x = lerp(2050, 1000, u); y = lerp(-380, 300, u); }
+  else if (t < 0.9) { x = 1000 + (t - 0.6) * 30; y = 300 - expOut(seg(t, 0.6, 0.9)) * 50; }
+  else if (t < 1.05) { const u = expIn(seg(t, 0.9, 1.05)); x = lerp(1009, tapX, u); y = lerp(250, FLOOR, u); ang = lerp(0.45, 0.25, u); }
+  else if (t < 2.55) { x = tapX; y = FLOOR - (t > 1.3 ? expOut(seg(t, 1.3, 1.7)) * 30 : 0); ang = 0.25; sq = 1 - 0.14 * Math.exp(-(t - 1.05) * 12) * Math.cos((t - 1.05) * 30); }
+  else { const u = expIn(seg(t, 2.55, 3.0)); x = lerp(tapX, 1500, u); y = lerp(FLOOR - 30, 300, u); ang = lerp(0.25, 0.5, u); }
+  if (t > 1.05 && t < 1.35) for (const d of [-1, 1]) line(tapX + d * 22, FLOOR - 6, tapX + d * 52, FLOOR - 26, 3.5); // contact ticks
+  pencil(x, y, ang, sq);
+}
+
+// 6 · Websites & Shopify: the pencil traces a storefront, then it snaps into place. Mira hops.
+function s6(t) {
+  floor();
+  const g = shopGeo(840, FLOOR, 660, 470);
+  const lines = [g.body, g.roof, g.door, g.win, g.awn];
+  const p = expInOut(seg(t, 0.05, 1.7)), snap = 1.8, sp = spring(t - snap, 8, 17);
+  if (t < snap) {
+    const tip = reveal(lines, p);
+    if (t < 1.78) pencil(tip[0], tip[1], 0.45 + Math.sin(t * 9) * 0.04);
+  } else {
+    ctx.save(); ctx.translate(1170, FLOOR); ctx.scale(1.06 - 0.06 * sp, 0.9 + 0.1 * sp); ctx.translate(-1170, -FLOOR);
+    shop(840, FLOOR, 660, 470);
+    ctx.restore();
+    const u = expIn(seg(t, 1.8, 2.4));
+    pencil(lerp(1170, 2100, u), lerp(FLOOR - 300, -400, u), 0.5);
+  }
+  const crouch = go(t, 1.75, 1.95, 0, 1), air = t > 1.95 && t < 2.45 ? Math.sin(((t - 1.95) / 0.5) * Math.PI) : 0, land = t > 2.45 ? Math.exp(-(t - 2.45) * 10) : 0;
+  const tipLook = t < snap ? 0.9 : 1;
+  mira(470, FLOOR, { s: 1.25, look: tipLook, lookY: t < snap ? -0.6 + p * 0.8 : -0.2, hop: air * 70, sq: 1 - crouch * 0.08 * (t < 1.95 ? 1 : 0) + air * 0.06 - land * 0.08, smile: t > 1.85 ? 0.85 : 0.35, mouth: air * 0.5, armF: lerp(0.3, 2.7, air), armB: lerp(-0.2, -2.6, air) });
+}
+
+// 7 · SEO: a road that's a search bar. The pencil draws a signpost; travellers notice and head to her shop.
+function s7(t) {
+  shape(rrect(90, 700, 1740, 96, 48), { fill: P.fill, w: 4.5 });
+  shape(ell(160, 748, 18, 18, 12), { w: 4 }); line(173, 761, 190, 778, 5);
+  htext('gift shop near me', 216, 765, 46, { align: 'left', alpha: 0.55 });
+  shop(1590, 700, 220, 200, { sign: null });
+  const post = [[1000, 700], [1000, 430]], board = [[860, 440], [1170, 440], [1170, 525], [860, 525], [860, 440]];
+  const p = expInOut(seg(t, 0.2, 1.15));
+  if (t < 1.25) {
+    const tip = reveal([post, board], p, 6);
+    if (t < 1.2) pencil(tip[0], tip[1], 0.45);
+  } else {
+    const sp = spring(t - 1.25, 8, 16);
+    line(1000, 700, 1000, 430, 9);
+    ctx.save(); ctx.translate(1015, 482); ctx.rotate(-0.04 * (1 - sp)); ctx.scale(0.9 + 0.1 * sp, 0.9 + 0.1 * sp);
+    shape(poly([[-155, -42], [130, -42], [170, 0], [130, 42], [-155, 42]]), { fill: P.acc, w: 4 });
+    htext("Mira's  →", -10, 18, 58);
+    ctx.restore();
+    const u = expIn(seg(t, 1.25, 1.7)); pencil(lerp(1000, 1900, u), lerp(430, -300, u), 0.5);
+  }
+  const notice = go(t, 1.7, 1.85, 0, 1, expOut), turnHead = go(t, 1.85, 2.1, 0, 1);
+  [[200, 0], [330, 4]].forEach(([x0, c], k) => {
+    let x, walk = 0;
+    if (t < 1.25) { x = x0 + t * 430; walk = t * 2.2 + k * 0.3; }
+    else if (t < 2.2) x = x0 + 1.25 * 430 + expOut(seg(t, 1.25, 1.45)) * 14;
+    else { const d = t - 2.2; x = x0 + 1.25 * 430 + 14 + d * 640; walk = d * 2.4 + k * 0.3; }
+    person(x, 700, { s: 0.95, col: P.people[c], walk, look: notice, smile: turnHead * 0.8, hop: walk ? Math.abs(Math.sin(walk * Math.PI * 2)) * 6 : 0 });
+    if (t > 1.85 && t < 2.3) htext('!', x + 10, 700 - 300 - spring(t - 1.85) * 20, 64);
+  });
+}
+
+// 8 · AI search: someone asks, an assistant bubble types, then answers by pointing at her shop.
+function s8(t) {
+  floor();
+  shop(1500, FLOOR, 300, 280, { sign: "MIRA'S" });
+  const asker = { s: 1.3, col: P.people[4], look: 1, lookY: 0, smile: 0 };
+  const a1 = spring(t - 0.1, 8, 16);
+  if (t > 0.1) {
+    ctx.save(); ctx.translate(250, 330); ctx.scale(a1, a1);
+    bubble(-30, -70, 540, 110, 70, 120);
+    htext('best gift shop near me?', 240, 6, 50);
+    ctx.restore();
+  }
+  const a2 = spring(t - 0.85, 8, 15);
+  if (t > 0.85) {
+    ctx.save(); ctx.translate(1180, 300); ctx.scale(a2, a2);
+    bubble(-360, -110, 720, 220, 250, 190);
+    shape(ell(-282, -52, 26, 26, 12), { fill: P.acc, w: 3.5 });
+    if (t < 1.75) for (let k = 0; k < 3; k++) shape(ell(-40 + k * 50, -Math.max(0, Math.sin((t - k * 0.12) * 12)) * 14, 13, 13, 10), { fill: P.ink, w: 2, sketch: false });
+    else { const sp = spring(t - 1.75, 9, 18); ctx.save(); ctx.scale(0.9 + 0.1 * sp, 0.9 + 0.1 * sp); htext("Try Mira's. You'll love it.", 30, 24, 66); ctx.restore(); }
+    ctx.restore();
+  }
+  const ap = expInOut(seg(t, 2.05, 2.7));
+  if (t > 2.05) {
+    const arrow = [[1440, 500], [1530, 545], [1610, 600]];
+    const tip = reveal([arrow], ap, 6);
+    if (ap >= 1) { shape(poly([[1600, 600], [1560, 600], [1600, 560]], false), { close: false, w: 6 }); }
+    if (t < 2.72) pencil(tip[0], tip[1], 0.45);
+    else { const u = expIn(seg(t, 2.72, 3.1)); pencil(lerp(1600, 2000, u), lerp(600, -300, u), 0.5); }
+  }
+  const eyes = go(t, 2.7, 2.85, 0, 1, expOut), turn = go(t, 2.85, 3.15, 0, 1);
+  person(340, FLOOR, { ...asker, look: 1, smile: lerp(0, 0.9, turn), hop: turn * 0 });
+  if (eyes > 0) htext('!', 380, FLOOR - 330 - eyes * 12, 64);
+}
+
+// 9 · Ads: paper planes leave her shop and land only on people who want what she sells.
+const CROWD = [[880, 0, false], [1040, 1, true], [1190, 2, false], [1340, 3, true], [1490, 4, false], [1650, 0, true]];
+function s9(t) {
+  floor();
+  shop(130, FLOOR, 380, 340, { sign: "MIRA'S", open: true });
+  let n = 0;
+  CROWD.forEach(([x, c, wants], i) => {
+    const k = wants ? n++ : -1, t0 = 0.3 + k * 0.55, arrive = t0 + 0.9, got = wants && t > arrive;
+    const hop = got ? Math.max(0, Math.sin((t - arrive) * 9)) * 26 * Math.exp(-(t - arrive) * 3) : 0;
+    person(x, FLOOR, { s: 0.95, f: wants ? -1 : 1, col: P.people[c], look: wants ? 0.6 : 0, smile: got ? 0.9 : 0.1, armUp: got ? 0.8 : 0, hop });
+    if (wants && !got) { // a little thought bubble with a gift box: they want this
+      shape(ell(x - 4, FLOOR - 340, 40, 34, 14), { fill: P.fill, w: 3 }); shape(ell(x + 10, FLOOR - 290, 8, 8, 8), { fill: P.fill, w: 3 });
+      shape(rect(x - 20, FLOOR - 356, 32, 26), { fill: P.acc, w: 3 }); line(x - 4, FLOOR - 356, x - 4, FLOOR - 330, 3);
+    }
+    if (got) shape(poly([[x - 20, FLOOR - 340], [x - 4, FLOOR - 322], [x + 26, FLOOR - 362]], false), { close: false, w: 7, stroke: P.accD });
+    if (wants && t > t0 && t < arrive + 0.02) { // plane in flight
+      const u = expInOut(seg(t, t0, arrive));
+      const ax = 400, ay = 640, bx = x - 10, by = FLOOR - 120, cx = lerp(ax, bx, 0.5), cy = 260 + k * 40;
+      const px = lerp(lerp(ax, cx, u), lerp(cx, bx, u), u), py = lerp(lerp(ay, cy, u), lerp(cy, by, u), u);
+      const dx = 2 * (1 - u) * (cx - ax) + 2 * u * (bx - cx), dy = 2 * (1 - u) * (cy - ay) + 2 * u * (by - cy);
+      ctx.save(); ctx.translate(px, py); ctx.rotate(Math.atan2(dy, dx));
+      shape(poly([[34, 0], [-30, -22], [-16, 0], [-30, 22]]), { fill: P.fill, w: 3 }); line(34, 0, -16, 0, 3, P.accD);
+      ctx.restore();
+    }
+  });
+}
+
+// 10 · AI automation: orders pile up, gears roll in and take over, she steps back.
+function s10(t) {
+  const slips = 5;
+  const gx = (k) => lerp(2050 + k * 200, 1270 + k * 190, expOut(seg(t, 0.9, 1.5)));
+  const stepX = go(t, 1.8, 2.1, 0, -90), stepHop = t > 1.8 && t < 2.1 ? Math.sin(seg(t, 1.8, 2.1) * Math.PI) * 18 : 0, relax = go(t, 2.1, 2.5, 0, 1);
+  const panic = go(t, 0.3, 0.5, 0, 1, expOut) * (1 - relax);
+  mira(880 + stepX, 790, { s: 1.15, look: lerp(-0.3, 0.8, relax), lookY: -0.3, smile: lerp(-0.4 * panic, 0.75, relax), mouth: panic * 0.5, hop: stepHop, armF: lerp(lerp(0.3, 2.6, panic), 0.95, relax), armB: lerp(lerp(-0.2, -2.6, panic), 0.95, relax), sq: 1 - relax * 0.02 });
+  shape(rect(560, 690, 860, 190), { fill: P.fill2, w: 4.5 });
+  line(560, 735, 1420, 735, 3);
+  for (let i = 0; i < slips; i++) { // order slips pile in, then get sent off one by one
+    const tin = 0.05 + i * 0.12, tout = 1.65 + i * 0.2;
+    if (t < tin) continue;
+    let x = 640 + (i % 2) * 30, y = 668 - i * 30, r = (hash(i, 2) - 0.5) * 0.4;
+    const sp = spring(t - tin, 9, 16); y -= (1 - sp) * 260;
+    if (t > tout) { const u = expInOut(seg(t, tout, tout + 0.45)); x = lerp(x, 1720, u); y = lerp(y, 420, u) - Math.sin(u * Math.PI) * 220; r += u * 3; if (u >= 1) continue; }
+    ctx.save(); ctx.translate(x, y); ctx.rotate(r); shape(rect(-55, -32, 110, 64), { fill: P.fill, w: 3 }); line(-36, -10, 30, -10, 3); line(-36, 8, 12, 8, 3); ctx.restore();
+  }
+  shape(rect(1650, 380, 170, 120), { fill: P.fill, w: 4 }); htext('sent', 1735, 460, 50);
+  [0, 1].forEach((k) => { const x = gx(k), r = k ? 62 : 84; gear(x, 690 - r, r, -(x / r) + (t > 1.5 ? (t - 1.5) * 4 * (k ? -1 : 1) : 0)); });
+}
+
+// 11 · The queue. She sees it (eyes first), smiles, crouches, and hits her key pose.
+function s11(t) {
+  floor();
+  shop(1150, FLOOR, 470, 430, { open: true });
+  [220, 370, 520, 670, 820].forEach((x, i) => {
+    const u = expOut(seg(t, 0.05 + i * 0.16, 0.45 + i * 0.16));
+    const hop = Math.sin(clamp(u) * Math.PI) * 22;
+    if (t < 0.05 + i * 0.16) return;
+    person(x - (1 - u) * 160, FLOOR, { s: 0.95, col: P.people[i % 5], smile: 0.6, hop, look: 0.4 });
+  });
+  const eyes = go(t, 1.3, 1.45, 0, 1, expOut), head = go(t, 1.45, 1.75, 0, 1), grin = go(t, 1.6, 2.0, 0, 1);
+  const crouch = go(t, 2.0, 2.2, 0, 1), air = t > 2.2 && t < 2.55 ? Math.sin(seg(t, 2.2, 2.55) * Math.PI) : 0, pose = t > 2.2 ? 1 : 0;
+  mira(1050, FLOOR, { f: -1, s: 1.25, look: lerp(-0.6, 1, eyes), head: head * 0.4, smile: lerp(0.1, 1, grin), mouth: pose * 0.35, sq: 1 - crouch * 0.08 * (1 - pose) + air * 0.05, hop: air * 60, armF: pose ? 2.55 : lerp(0.25, 0.1, crouch), armB: pose ? -2.55 : lerp(-0.15, -0.1, crouch) });
+}
+
+// 12 · End card: the pencil hand-letters the logo; the address pops in.
+function endCard(t, squash = 0) {
+  const p = expInOut(seg(t, 0.05, 1.05));
+  const w = textWidth('build.ish', 250), x0 = W / 2 - w / 2;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, x0 + w * p + 6, H); ctx.clip();
+  ctx.translate(W / 2, 560); ctx.scale(1 + squash * 0.05, 1 - squash * 0.08); ctx.translate(-W / 2, -560);
+  htext('build.ish', W / 2, 560, 250, { tint: { 5: P.accD } });
+  if (p > 0.62) { // the logo's spark over the i
+    const sx = x0 + textWidth('build.', 250) + textWidth('i', 250) * 0.5, sy = 380;
+    for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k - 2) * 0.55; line(sx + Math.cos(a) * 26, sy + Math.sin(a) * 26, sx + Math.cos(a) * 56, sy + Math.sin(a) * 56, 9, P.accD); }
+  }
+  ctx.restore();
+  if (t < 1.12) pencil(x0 + w * p, 520 + Math.sin(t * 40) * 26, 0.45);
+  else if (t < 1.6) { const u = expIn(seg(t, 1.12, 1.6)); pencil(lerp(x0 + w, 2000, u), lerp(520, -300, u), 0.5); }
+  if (t > 1.2) { const sp = spring(t - 1.2, 9, 17); ctx.save(); ctx.translate(W / 2, 700); ctx.scale(sp, sp); htext('buildish.co', 0, 0, 96, { weight: 600 }); ctx.restore(); }
+}
+function s12(t) { endCard(t); }
+
+// 13 · Gag: the gears keep going — sweeping, filing her receipts. She shrugs; the pencil taps the logo.
+function s13(t) {
+  const tap = 1.25, sq = t > tap ? Math.exp(-(t - tap) * 7) * Math.cos((t - tap) * 22) : 0;
+  endCard(5, Math.max(0, sq));
+  floor(120, 1800);
+  const gx = lerp(-200, 520, expOut(seg(t, 0, 0.45)));
+  const sweep = Math.sin(t * 9) * 40 * (t > 0.45 ? 1 : 0);
+  gear(gx, FLOOR - 50, 50, -gx / 50 + sweep / 60);
+  const bx = gx + 110 + sweep;
+  line(gx + 10, FLOOR - 70, bx, FLOOR - 18, 6);
+  shape(poly([[bx - 24, FLOOR - 20], [bx + 24, FLOOR - 20], [bx + 34, FLOOR], [bx - 34, FLOOR]]), { fill: P.fill2, w: 3 });
+  for (let k = 0; k < 3; k++) { // dust puffs from the broom
+    const d = (t * 2 + k * 0.33) % 1;
+    if (t > 0.5) shape(ell(bx + 40 + d * 60, FLOOR - 12 - d * 30, 8 + d * 10, 6 + d * 6, 8), { w: 2.5, sketch: false });
+  }
+  const g2 = lerp(-200, 820, expOut(seg(t, 0.15, 0.6)));
+  gear(g2, FLOOR - 38, 38, -g2 / 38);
+  shape(rect(900, FLOOR - 90, 130, 90), { fill: P.fill2, w: 3.5 }); htext('receipts', 965, FLOOR - 32, 34);
+  for (let k = 0; k < 2; k++) {
+    const t0 = 0.65 + k * 0.3; if (t < t0) continue;
+    const u = expInOut(seg(t, t0, t0 + 0.3)); if (u >= 1) continue;
+    ctx.save(); ctx.translate(lerp(g2, 965, u), lerp(FLOOR - 90, FLOOR - 100, u) - Math.sin(u * Math.PI) * 120); ctx.rotate(u * 2); shape(rect(-30, -18, 60, 36), { fill: P.fill, w: 3 }); ctx.restore();
+  }
+  const eyes = go(t, 0.3, 0.45, 0, 1, expOut), shrug = go(t, 0.7, 0.9, 0, 1, expOut);
+  mira(1700, FLOOR, { f: -1, s: 1.05, look: eyes, lookY: 0.6, shrug, smile: 0.5, armF: lerp(0.2, 1.1, shrug), armB: lerp(-0.15, -1.1, shrug), head: shrug * 0.2 });
+  // pencil taps the logo
+  let px, py;
+  if (t < tap) { const u = expIn(seg(t, 0.95, tap)); px = lerp(1700, 1340, u); py = lerp(-200, 470, u); }
+  else { const u = expOut(seg(t, tap + 0.05, 1.5)); px = lerp(1340, 1420, u); py = lerp(470, 330, u); }
+  if (t > 0.95) pencil(px, py, 0.35, t > tap && t < tap + 0.15 ? 0.88 : 1);
+}
+
+const SHOTS = [
+  [0, 4, s1, COLD], [4, 8.5, s2, COLD], [8.5, 13, s3, COLD], [13, 17, s4, COLD], [17, 20, s5, COLD],
+  [20, 24, s6, WARM], [24, 27.5, s7, WARM], [27.5, 31, s8, WARM], [31, 34.5, s9, WARM], [34.5, 38, s10, WARM],
+  [38, 41.5, s11, WARM], [41.5, 43.5, s12, WARM], [43.5, 45.01, s13, WARM],
+];
+window.SHOTS = SHOTS.map(([a, b]) => [a, b]);
+window.seek = (t) => {
+  T = t; BF = Math.floor(t * 12); SID = 0;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const [a, , fn, pal] = SHOTS.find(([a, b]) => t >= a && t < b) || SHOTS[SHOTS.length - 1];
+  P = pal; paper(pal);
+  fn(t - a);
+  P = t >= 19 ? WARM : COLD;
+  caption(t);
+};
+
+// Preview: film.html?play  (or ?t=12.5 for a still)
+const q = new URLSearchParams(location.search);
+window.ready.then(() => {
+  if (q.has('t')) seek(parseFloat(q.get('t')));
+  else if (q.has('play')) { const t0 = performance.now(); const loop = () => { seek(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); }; loop(); }
+});
+</script>
+<script src="sound.js"></script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBlock from '../../components/CtaBlock.astro';
+import { servicePages } from '../../data/services';
+import { breadcrumbLd, site } from '../../site';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    breadcrumbLd([{ name: 'Services', path: '/services/' }]),
+    {
+      '@type': 'ItemList',
+      name: 'build.ish services',
+      itemListElement: servicePages.map((s, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: s.h1,
+        url: `${site.url}/services/${s.slug}/`,
+      })),
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Services: Websites, SEO, AI Search and Ads | build.ish"
+  description="Everything build.ish does: website design, Shopify, SEO, AI search optimization, Google Ads, Meta Ads and AI automation. One studio, one team."
+  jsonLd={jsonLd}
+>
+  <PageHero
+    crumbs={[{ name: 'Home', href: '/' }, { name: 'Services' }]}
+    title="Everything that makes you hard to ignore"
+    lead="Seven services, one team. Pick one or stack them: they’re built to work together."
+  >
+    <div class="mt-10">
+      <a href={site.bookingUrl} class="btn-arrow btn-arrow-lg"><span class="arrow-box" aria-hidden="true">→</span><span>Book a call</span></a>
+    </div>
+  </PageHero>
+
+  <section class="wrap pb-24 md:pb-36" aria-label="All services">
+    <ol class="svc-list">
+      {
+        servicePages.map((s) => (
+          <li>
+            <a href={`/services/${s.slug}/`} class="svc-link">
+              <span class="svc-no">{s.no}</span>
+              <span class="min-w-0">
+                <span class="t-h2 block">{s.h1}</span>
+                <span class="mt-3 block max-w-[52ch] text-ink-2">{s.lead}</span>
+              </span>
+              <span class={`svc-go tint-${s.tint}`} aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <CtaBlock />
+</BaseLayout>
+
+<style>
+  .svc-list {
+    border-top: 1px solid var(--color-line);
+  }
+  .svc-link {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 3rem);
+    padding-block: clamp(1.5rem, 3vw, 2.5rem);
+    border-bottom: 1px solid var(--color-line);
+    transition: color 250ms ease;
+  }
+  .svc-no {
+    align-self: start;
+    padding-top: 0.4rem;
+    font-weight: 700;
+    color: var(--color-ink-2);
+  }
+  .svc-go {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 999px;
+    font-size: 1.2rem;
+    transition:
+      translate 350ms var(--ease-out),
+      background-color 250ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .svc-list:hover .svc-link {
+      color: color-mix(in srgb, var(--color-ink) 35%, transparent);
+    }
+    .svc-list .svc-link:hover {
+      color: var(--color-ink);
+    }
+    .svc-link:hover .svc-go {
+      translate: 6px 0;
+      background: var(--color-lime);
+    }
+  }
+</style>

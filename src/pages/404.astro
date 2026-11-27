@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Spark from '../components/Spark.astro';
+---
+
+<BaseLayout title="Page not found | build.ish" description="This page doesn’t exist. Head back to the build.ish homepage, our services or our work.">
+  <section class="nf wrap">
+    <Spark class="nf-spark" />
+    <p class="t-label text-ink-2">404</p>
+    <h1 class="t-display mt-4 max-w-[14ch]" data-rise>This page is a little too boring to exist.</h1>
+    <p class="t-lead mt-8 max-w-[40ch] text-ink-2">The link might be old, or the page moved. Try one of these instead.</p>
+    <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+      <a href="/" class="btn-arrow btn-arrow-lg"><span class="arrow-box" aria-hidden="true">→</span><span>Back home</span></a>
+      <a href="/services/" class="link font-semibold">Our services</a>
+      <a href="/work/" class="link font-semibold">Our work</a>
+      <a href="/contact/" class="link font-semibold">Contact</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    position: relative;
+    min-height: 90svh;
+    padding-top: 10rem;
+    padding-bottom: 6rem;
+    overflow: clip;
+  }
+  :global(.nf-spark) {
+    position: absolute;
+    right: -4rem;
+    top: 6rem;
+    width: min(40vw, 26rem);
+    color: var(--color-lime);
+    opacity: 0.5;
+  }
+</style>

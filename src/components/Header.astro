@@ -1,0 +1,221 @@
+---
+import { Image } from 'astro:assets';
+import logoInk from '../assets/logo-ink.png';
+import { nav, services, site } from '../site';
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => path.startsWith(href);
+---
+
+<header class="site-header fixed inset-x-0 top-0 z-40 flex justify-center pt-4 md:pt-5">
+  <div class="hbox flex items-center gap-1 p-1">
+    <a href="/" class="flex h-10 items-center rounded-sm px-3" aria-label="build.ish home">
+      <Image src={logoInk} alt="" width={98} height={28} densities={[1, 2]} class="h-6 w-auto" loading="eager" />
+    </a>
+    <button
+      type="button"
+      class="menu-btn flex h-10 items-center gap-2.5 rounded-sm px-3.5 text-[0.8125rem] font-bold tracking-wide uppercase"
+      aria-haspopup="dialog"
+      aria-controls="menu"
+      aria-expanded="false"
+      data-menu-open
+    >
+      Menu
+      <span class="grid grid-cols-2 gap-[3px]" aria-hidden="true">
+        <i></i><i></i><i></i><i></i>
+      </span>
+    </button>
+  </div>
+</header>
+
+<dialog id="menu" class="menu" aria-label="Menu">
+  <div class="flex items-center justify-between">
+    <span class="text-sm font-semibold text-ink-2">Where to?</span>
+    <button type="button" class="btn btn-ghost min-h-10 py-2" data-menu-close>Close</button>
+  </div>
+  <nav aria-label="Main" class="mt-6">
+    <ul>
+      {
+        [{ href: '/', label: 'Home' }, ...nav].map((l, i) => (
+          <li style={`--i:${i}`}>
+            <a
+              href={l.href}
+              class="menu-link t-h2 flex items-center justify-between py-1"
+              aria-current={(l.href === '/' ? path === '/' : isCurrent(l.href)) ? 'page' : undefined}
+            >
+              {l.label}
+              <span class="menu-dot" aria-hidden="true" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <div class="mt-8 border-t border-line pt-6">
+    <p class="text-sm font-semibold text-ink-2">Services</p>
+    <ul class="mt-3 flex flex-wrap gap-2">
+      {services.map((s) => <li><a href={s.links[0].href} class="tag tag-link">{s.title}</a></li>)}
+    </ul>
+  </div>
+  <div class="mt-8 flex flex-wrap items-center gap-4">
+    <a href={site.bookingUrl} class="btn-arrow"><span class="arrow-box" aria-hidden="true">→</span><span>Book a call</span></a>
+    <a href={`mailto:${site.email}`} class="link font-semibold">{site.email}</a>
+  </div>
+</dialog>
+
+<style>
+  /* Small square-cornered box, centred: logo + Menu. */
+  .hbox {
+    border-radius: 10px;
+    background: var(--color-white);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent),
+      0 8px 24px -14px color-mix(in srgb, var(--color-ink) 40%, transparent);
+  }
+  .menu-btn {
+    background: var(--color-paper-2);
+    transition:
+      background-color 180ms ease,
+      transform 140ms var(--ease-out);
+  }
+  .menu-btn:active {
+    transform: scale(0.97);
+  }
+  .menu-btn i {
+    width: 4px;
+    height: 4px;
+    border-radius: 99px;
+    background: currentColor;
+    transition: transform 300ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .menu-btn:hover {
+      background: var(--color-line);
+    }
+    .menu-btn:hover i:nth-child(1) {
+      transform: translate(-1px, -1px);
+    }
+    .menu-btn:hover i:nth-child(2) {
+      transform: translate(1px, -1px);
+    }
+    .menu-btn:hover i:nth-child(3) {
+      transform: translate(-1px, 1px);
+    }
+    .menu-btn:hover i:nth-child(4) {
+      transform: translate(1px, 1px);
+    }
+  }
+
+  /* Panel drops out of the centred header box. */
+  .menu {
+    position: fixed;
+    inset: 0.75rem 0 auto 0;
+    width: min(32rem, calc(100vw - 1.5rem));
+    margin: 0 auto;
+    max-height: calc(100dvh - 1.5rem);
+    padding: 1.25rem 1.5rem 1.5rem;
+    border: 0;
+    border-radius: 14px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    overflow: auto;
+    box-shadow: 0 30px 80px -20px color-mix(in srgb, var(--color-ink) 45%, transparent);
+    transform-origin: top center;
+    opacity: 0;
+    transform: scale(0.9) translateY(-8px);
+    transition:
+      opacity 200ms var(--ease-out),
+      transform 200ms var(--ease-out),
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+  .menu[open] {
+    opacity: 1;
+    transform: none;
+    transition-duration: 380ms;
+    transition-timing-function: cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+  @starting-style {
+    .menu[open] {
+      opacity: 0;
+      transform: scale(0.9) translateY(-8px);
+    }
+  }
+  .menu::backdrop {
+    background: color-mix(in srgb, var(--color-ink) 35%, transparent);
+    opacity: 0;
+    transition:
+      opacity 250ms ease,
+      overlay 250ms allow-discrete,
+      display 250ms allow-discrete;
+  }
+  .menu[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .menu[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  .menu li {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 400ms var(--ease-out),
+      transform 400ms var(--ease-out);
+  }
+  .menu[open] li {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(80ms + var(--i) * 40ms);
+  }
+  .menu-link {
+    transition: transform 250ms var(--ease-out);
+  }
+  .menu-dot {
+    width: 0.3em;
+    height: 0.3em;
+    border-radius: 99px;
+    background: var(--color-lime);
+    transform: scale(0);
+    transition: transform 250ms var(--ease-out);
+  }
+  .menu-link[aria-current='page'] .menu-dot {
+    transform: scale(1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .menu-link:hover {
+      transform: translateX(8px);
+    }
+    .menu-link:hover .menu-dot {
+      transform: scale(1);
+    }
+  }
+  .tag-link {
+    transition: background-color 180ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tag-link:hover {
+      background: var(--color-lime);
+    }
+  }
+</style>
+
+<script>
+  const menu = document.getElementById('menu') as HTMLDialogElement;
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]')!;
+  openBtn.addEventListener('click', () => {
+    menu.showModal();
+    openBtn.setAttribute('aria-expanded', 'true');
+  });
+  menu.addEventListener('close', () => openBtn.setAttribute('aria-expanded', 'false'));
+  document.querySelector('[data-menu-close]')?.addEventListener('click', () => menu.close());
+  // Click on the backdrop closes it.
+  menu.addEventListener('click', (e) => {
+    const r = menu.getBoundingClientRect();
+    const out = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    if (out) menu.close();
+  });
+  menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => menu.close()));
+</script>

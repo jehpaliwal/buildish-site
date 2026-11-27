@@ -1,0 +1,166 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBlock from '../../components/CtaBlock.astro';
+import { Image } from 'astro:assets';
+import { breadcrumbLd, site, work } from '../../site';
+import { servicePages } from '../../data/services';
+
+export const getStaticPaths = () => work.map((w) => ({ params: { slug: w.slug } }));
+
+const i = work.findIndex((w) => w.slug === Astro.params.slug);
+const w = work[i];
+const next = work[(i + 1) % work.length];
+// Services shown on a project are the ones that list it as related work (src/data/services.ts).
+const usedIn = servicePages.filter((s) => s.work.includes(w.slug)).slice(0, 3);
+const shopify = w.tags.includes('SHOPIFY');
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    breadcrumbLd([
+      { name: 'Work', path: '/work/' },
+      { name: w.name, path: `/work/${w.slug}/` },
+    ]),
+    {
+      '@type': 'CreativeWork',
+      name: `${w.name} ${shopify ? 'Shopify store' : 'website'}`,
+      description: w.summary,
+      url: `${site.url}/work/${w.slug}/`,
+      creator: { '@id': `${site.url}/#org` },
+      about: w.url,
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={`${w.name}: ${shopify ? 'Shopify Store' : 'Website'} Case Study | build.ish`.slice(0, 60)}
+  description={`${w.summary} See the ${shopify ? 'Shopify store' : 'website'} build.ish designed and built for ${w.name}.`.slice(0, 155)}
+  jsonLd={jsonLd}
+>
+  <PageHero
+    crumbs={[{ name: 'Home', href: '/' }, { name: 'Work', href: '/work/' }, { name: w.name }]}
+    label={w.tags.join(' · ')}
+    title={w.name}
+    lead={w.summary}
+  >
+    <div class="mt-10 flex flex-wrap items-center gap-6">
+      <a href={w.url} class="btn-arrow" rel="noopener" target="_blank"><span class="arrow-box" aria-hidden="true">↗</span><span>Visit the live site</span></a>
+    </div>
+  </PageHero>
+
+  <section class="wrap pb-20" aria-label="Homepage screenshot">
+    <div class="shot" data-tilt>
+      <Image src={w.image} alt={w.alt} widths={[800, 1200, 1600]} sizes="(min-width: 1200px) 1100px, 92vw" class="w-full" loading="eager" />
+    </div>
+  </section>
+
+  <section class="bg-tex tone-white sheet-r" aria-labelledby="story-h">
+    <div class="wrap section grid gap-12 md:grid-cols-12">
+      <h2 id="story-h" class="t-h1 md:col-span-4">The story</h2>
+      <dl class="story md:col-span-8">
+        <div>
+          <dt class="t-h3">The brief</dt>
+          <dd>{w.brief}</dd>
+        </div>
+        <div>
+          <dt class="t-h3">What we did</dt>
+          <dd>{w.did}</dd>
+        </div>
+        <div>
+          <dt class="t-h3">See it live</dt>
+          <dd>
+            <a href={w.url} class="link font-semibold" rel="noopener" target="_blank">{w.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  {
+    usedIn.length > 0 && (
+      <section class="wrap section" aria-labelledby="svc-h">
+        <h2 id="svc-h" class="t-h2">Services behind this kind of build</h2>
+        <ul class="mt-8 grid gap-4 md:grid-cols-3">
+          {usedIn.map((s) => (
+            <li>
+              <a href={`/services/${s.slug}/`} class={`svc-card tint-${s.tint}`}>
+                <span class="t-label">Service {s.no}</span>
+                <span class="t-h3 mt-3 block">{s.h1}</span>
+                <span class="svc-arr" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <section class="wrap pb-24" aria-labelledby="next-h">
+    <h2 id="next-h" class="t-label text-ink-2">Next project</h2>
+    <a href={`/work/${next.slug}/`} class="next mt-4">
+      <span class="t-display">{next.name}</span>
+      <span class="next-arr" aria-hidden="true">→</span>
+    </a>
+  </section>
+
+  <CtaBlock heading="Want a site like this?" />
+</BaseLayout>
+
+<style>
+  .sheet-r {
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .shot {
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    box-shadow: 0 40px 90px -40px color-mix(in srgb, var(--color-ink) 55%, transparent);
+  }
+  .story > div {
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .story > div:first-child {
+    padding-top: 0;
+  }
+  .story dd {
+    margin-top: 0.6rem;
+    color: var(--color-ink-2);
+  }
+  .svc-card {
+    position: relative;
+    display: block;
+    height: 100%;
+    padding: 1.5rem 1.5rem 3.5rem;
+    border-radius: var(--radius-lg);
+    transition: transform 300ms var(--ease-out);
+  }
+  .svc-arr {
+    position: absolute;
+    right: 1.25rem;
+    bottom: 1.1rem;
+    font-size: 1.3rem;
+  }
+  .next {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--color-line);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .next-arr {
+    font-size: clamp(2rem, 5vw, 4rem);
+    transition: translate 400ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .svc-card:hover {
+      transform: translateY(-4px);
+    }
+    .next:hover .next-arr {
+      translate: 12px 0;
+    }
+  }
+</style>

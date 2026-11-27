@@ -1,0 +1,101 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { breadcrumbLd, site } from '../site';
+
+const updated = '26 November 2026';
+const jsonLd = { '@context': 'https://schema.org', '@graph': [breadcrumbLd([{ name: 'Privacy', path: '/privacy/' }])] };
+---
+
+<BaseLayout
+  title="Privacy Policy | build.ish"
+  description="How build.ish handles your information: what we collect through this website and the contact form, why, who processes it, and your rights."
+  jsonLd={jsonLd}
+>
+  <PageHero crumbs={[{ name: 'Home', href: '/' }, { name: 'Privacy' }]} title="Privacy policy" lead={`Last updated ${updated}.`} />
+
+  <article class="wrap pb-24 md:pb-32">
+    <div class="legal">
+      <p>
+        This policy explains how {site.name} (“we”, “us”) handles personal information collected through {site.url.replace('https://', '')}. Plain
+        English, no tricks.
+      </p>
+
+      <h2>What we collect</h2>
+      <ul>
+        <li>
+          <strong>What you send us.</strong> When you use the contact form, email us or message us on WhatsApp, we receive what you choose to share: usually your name,
+          email, website and details about your project.
+        </li>
+        <li>
+          <strong>Basic technical data.</strong> Like any website, our host may log standard request data (such as IP address and browser type) to
+          keep the site secure and running.
+        </li>
+      </ul>
+      <p>This site doesn’t set cookies, doesn’t run analytics or advertising trackers, and we don’t sell your information.</p>
+
+      <h2>Why we use it</h2>
+      <ul>
+        <li>To reply to your enquiry and discuss a possible project.</li>
+        <li>To keep the website secure and working properly.</li>
+      </ul>
+
+      <h2>Who processes it</h2>
+      <ul>
+        <li><strong>Web3Forms</strong> delivers contact form messages to our inbox.</li>
+        <li><strong>Cloudflare</strong> hosts the website and serves its pages.</li>
+        <li><strong>Google (Gmail)</strong> stores the emails we receive.</li>
+        <li><strong>WhatsApp</strong> carries any chat you start with us from the WhatsApp button.</li>
+      </ul>
+      <p>Each provider handles data under its own privacy policy.</p>
+
+      <h2>How long we keep it</h2>
+      <p>We keep enquiries for as long as needed to respond and for reasonable record-keeping, then delete them.</p>
+
+      <h2>Your rights</h2>
+      <p>
+        You can ask us what information we hold about you, ask us to correct it, or ask us to delete it. Email
+        <a href={`mailto:${site.email}`}>{site.email}</a> and we’ll handle it promptly.
+      </p>
+
+      <h2>Changes</h2>
+      <p>If this policy changes we’ll update it here and change the date at the top.</p>
+
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal {
+    max-width: 68ch;
+  }
+  .legal h2 {
+    margin-top: 2.5rem;
+    font-family: var(--font-display);
+    font-stretch: 90%;
+    font-weight: 750;
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    letter-spacing: -0.03em;
+  }
+  .legal p,
+  .legal ul {
+    margin-top: 1rem;
+  }
+  .legal ul {
+    list-style: disc;
+    padding-left: 1.3rem;
+  }
+  .legal li {
+    margin-top: 0.5rem;
+  }
+  .legal a {
+    text-decoration: underline;
+    text-decoration-color: var(--color-lime);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 4px;
+  }
+  .note {
+    color: var(--color-ink-2);
+    font-size: 0.95rem;
+  }
+</style>

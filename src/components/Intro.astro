@@ -1,0 +1,60 @@
+---
+// "Hey, we're build.ish" — once per session, ~1.1s, never blocks: any key/tap skips it.
+---
+
+<!-- Runs inline before the page paints further, so the veil never flashes on repeat visits. -->
+<script is:inline>
+  try {
+    if (!sessionStorage.getItem('intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('intro');
+      sessionStorage.setItem('intro', '1');
+      setTimeout(() => document.documentElement.classList.remove('intro'), 1300);
+    }
+  } catch {}
+</script>
+
+<div class="intro-veil on-ink bg-ink text-paper" aria-hidden="true">
+  <p class="intro-text t-h1">Hey, we're build<span class="text-lime">.</span>ish</p>
+</div>
+
+<script>
+  const skip = () => document.documentElement.classList.remove('intro');
+  addEventListener('pointerdown', skip, { once: true });
+  addEventListener('keydown', skip, { once: true });
+</script>
+
+<style is:global>
+  .intro-veil {
+    display: none;
+  }
+  .intro .intro-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+    text-align: center;
+    pointer-events: none;
+    animation: veil-out 420ms var(--ease-in-out) 750ms both;
+  }
+  .intro .intro-text {
+    animation: intro-in 450ms var(--ease-out) 60ms both;
+  }
+  @keyframes intro-in {
+    from {
+      opacity: 0;
+      transform: translateY(30%);
+    }
+  }
+  @keyframes veil-out {
+    to {
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .intro .intro-veil {
+      display: none;
+    }
+  }
+</style>

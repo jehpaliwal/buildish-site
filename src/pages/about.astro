@@ -1,0 +1,120 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBlock from '../components/CtaBlock.astro';
+import { Image } from 'astro:assets';
+import { breadcrumbLd, site } from '../site';
+import jay from '../assets/jay-paliwal.jpg';
+
+const values = [
+  { t: 'You talk to the builders', d: 'No account managers in the middle. The people on the call are the people doing the work.' },
+  { t: 'Cool, but it has to work', d: 'Every design choice earns its place: it has to look good and move a number that matters to you.' },
+  { t: 'Found by people and machines', d: 'We build for Google, for AI assistants and for humans, all at once, from the first page.' },
+  { t: 'Straight answers', d: 'Clear prices, honest timelines and plain-language reports. If something isn’t working, we say so.' },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    breadcrumbLd([{ name: 'About', path: '/about/' }]),
+    {
+      '@type': 'AboutPage',
+      url: `${site.url}/about/`,
+      about: { '@id': `${site.url}/#org` },
+    },
+    {
+      '@type': 'Person',
+      name: site.founder,
+      jobTitle: 'Founder',
+      worksFor: { '@id': `${site.url}/#org` },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="About build.ish: A Founder-Led Growth Studio"
+  description="build.ish is a founder-led digital growth and creative studio run by Jay Paliwal. Websites, Shopify, SEO, AI search, ads and automation under one roof."
+  jsonLd={jsonLd}
+>
+  <PageHero
+    crumbs={[{ name: 'Home', href: '/' }, { name: 'About' }]}
+    title="A small studio for brands that refuse to be boring"
+    lead="build.ish is a founder-led digital growth and creative studio. Design, code, search, ads and automation, all under one roof and all pulling in the same direction."
+  />
+
+  <section class="bg-tex tone-white sheet-r" aria-labelledby="why-h">
+    <div class="wrap section grid gap-10 md:grid-cols-12">
+      <h2 id="why-h" class="t-h1 md:col-span-6" data-rise>
+        Boring brands don’t survive. <span class="t-serif text-ink-2">Cool ones do.</span>
+      </h2>
+      <div class="space-y-5 md:col-span-5 md:col-start-8 md:pt-3">
+        <p class="t-lead" data-mark>
+          Most brands don’t have a quality problem. They have a visibility problem: great products hidden behind forgettable sites,
+          invisible in search and missing from AI answers.
+        </p>
+        <p class="text-ink-2">
+          We started build.ish to fix that with one joined-up team. The person designing your site also thinks about how it ranks,
+          how AI describes you and how your ads land. Nothing gets lost between agencies.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="values-h">
+    <h2 id="values-h" class="t-h1">How we work</h2>
+    <ul class="mt-12 grid gap-4 md:grid-cols-2">
+      {
+        values.map((v, i) => (
+          <li class={`value tint-${['lime', 'sky', 'blush', 'butter'][i]}`}>
+            <h3 class="t-h3">{v.t}</h3>
+            <p class="mt-3">{v.d}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="bg-tex tone-sand" aria-labelledby="founder-h">
+    <div class="wrap section grid items-center gap-12 md:grid-cols-12">
+      <div class="founder-pic md:col-span-4" data-tilt>
+        <Image src={jay} alt={`${site.founder}, founder of build.ish, smiling in front of Hawa Mahal in Jaipur`} widths={[400, 640, 960]} sizes="(min-width: 768px) 30vw, 90vw" class="founder-img" />
+      </div>
+      <div class="md:col-span-7 md:col-start-6">
+        <p class="t-label text-ink-2">Founder</p>
+        <h2 id="founder-h" class="t-h1 mt-3">{site.founder}</h2>
+        <p class="t-lead mt-6 text-ink-2">
+          Jay runs build.ish and works on every project, from the first call to launch day and beyond. He has designed and built Shopify stores and
+          websites for fashion, bridal, home and marble brands, and started build.ish to give growing brands the kind of website, search and ads work
+          that usually needs a big agency budget. Based in India, working with brands everywhere.
+        </p>
+        <a href="/contact/" class="btn-arrow mt-10"><span class="arrow-box" aria-hidden="true">→</span><span>Talk to Jay</span></a>
+      </div>
+    </div>
+  </section>
+
+  <CtaBlock />
+</BaseLayout>
+
+<style>
+  .sheet-r {
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .value {
+    padding: 1.75rem;
+    border-radius: var(--radius-lg);
+  }
+  .founder-pic {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--color-ink);
+    rotate: -3deg;
+  }
+  :global(.founder-img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 70%;
+  }
+</style>

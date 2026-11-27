@@ -1,0 +1,258 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { breadcrumbLd, services, site, whatsappUrl } from '../site';
+
+// Web3Forms access key: set WEB3FORMS_KEY in .env (it is meant to be public in the page, Web3Forms ties it to your inbox).
+const accessKey = import.meta.env.WEB3FORMS_KEY ?? '';
+const interests = services.map((s) => s.title);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    breadcrumbLd([{ name: 'Contact', path: '/contact/' }]),
+    { '@type': 'ContactPage', url: `${site.url}/contact/`, about: { '@id': `${site.url}/#org` } },
+  ],
+};
+---
+
+<BaseLayout
+  title="Contact build.ish: Start a Project or Book a Call"
+  description="Tell build.ish about your brand and where you want it to go. Websites, Shopify, SEO, AI search, ads and automation. We reply with honest next steps."
+  jsonLd={jsonLd}
+>
+  <PageHero
+    crumbs={[{ name: 'Home', href: '/' }, { name: 'Contact' }]}
+    title="Let’s make the internet jealous"
+    lead="Tell us where you are and where you want to be. We’ll come back with honest next steps, even if that means we’re not the right fit."
+  />
+
+  <section class="wrap grid gap-14 pb-24 md:grid-cols-12 md:pb-36">
+    <form class="form md:col-span-7" action="https://api.web3forms.com/submit" method="POST" data-contact data-email={site.email} novalidate>
+      <input type="hidden" name="access_key" value={accessKey} />
+      <input type="hidden" name="subject" value="New enquiry from buildish.co" />
+      <input type="hidden" name="from_name" value="buildish.co" />
+      {/* Honeypot: real people never see or fill this. */}
+      <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" />
+
+      <div class="grid gap-6 sm:grid-cols-2">
+        <div class="field">
+          <label for="f-name">Your name</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required />
+          <p class="err" id="f-name-err" hidden>Add your name.</p>
+        </div>
+        <div class="field">
+          <label for="f-email">Email</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="f-email-err" />
+          <p class="err" id="f-email-err" hidden>Add an email we can reply to.</p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-site">Website <span class="opt">(optional)</span></label>
+        <input id="f-site" name="website" type="url" inputmode="url" placeholder="https://yourbrand.com" autocomplete="url" />
+      </div>
+      <fieldset class="field">
+        <legend>What do you need?</legend>
+        <div class="chips">
+          {
+            interests.map((t) => (
+              <label class="chip">
+                <input type="checkbox" name="interest" value={t} />
+                <span>{t}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="f-budget">Budget <span class="opt">(optional)</span></label>
+        <select id="f-budget" name="budget">
+          <option value="">Not sure yet</option>
+          <option>Under $2,000</option>
+          <option>$2,000 to $5,000</option>
+          <option>$5,000 to $10,000</option>
+          <option>$10,000+</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-msg">Tell us about the project</label>
+        <textarea id="f-msg" name="message" rows="6" required aria-describedby="f-msg-err"></textarea>
+        <p class="err" id="f-msg-err" hidden>A line or two is plenty.</p>
+      </div>
+
+      <button type="submit" class="btn-arrow btn-arrow-lg mt-2"><span class="arrow-box" aria-hidden="true">→</span><span>Send it</span></button>
+      <p class="status mt-6" role="status" aria-live="polite" data-status></p>
+    </form>
+
+    <aside class="md:col-span-4 md:col-start-9">
+      <div class="side">
+        <h2 class="t-h3">Rather just email?</h2>
+        <a href={`mailto:${site.email}`} class="link mt-3 inline-block text-lg font-semibold">{site.email}</a>
+        <h2 class="t-h3 mt-8">Or WhatsApp us</h2>
+        <a href={whatsappUrl()} class="link mt-3 inline-block text-lg font-semibold" rel="noopener" target="_blank">{site.phone}</a>
+        <hr class="my-8 border-line" />
+        <h2 class="t-h3">What happens next</h2>
+        <ol class="next">
+          <li>We read every message ourselves.</li>
+          <li>We reply with questions or a time for a short call.</li>
+          <li>You get a clear plan and price. No pressure.</li>
+        </ol>
+      </div>
+    </aside>
+  </section>
+</BaseLayout>
+
+<style>
+  .form {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .field {
+    display: grid;
+    gap: 0.5rem;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .field label,
+  .field legend {
+    font-weight: 700;
+  }
+  .opt {
+    font-weight: 400;
+    color: var(--color-ink-2);
+  }
+  .field input:not([type='checkbox']),
+  .field select,
+  .field textarea {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border-radius: 10px;
+    border: 1.5px solid var(--color-line);
+    background: var(--color-white);
+    font: inherit;
+    transition: border-color 180ms ease;
+  }
+  .field input:focus-visible,
+  .field select:focus-visible,
+  .field textarea:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 1px;
+    border-color: var(--color-ink);
+  }
+  .field [aria-invalid='true'] {
+    border-color: #b42318;
+  }
+  .err {
+    color: #b42318;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+  }
+  .chip input {
+    position: absolute;
+    opacity: 0;
+  }
+  .chip span {
+    display: inline-block;
+    padding: 0.6rem 1rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--color-line);
+    background: var(--color-white);
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease;
+  }
+  .chip input:checked + span {
+    background: var(--color-lime);
+    border-color: var(--color-ink);
+  }
+  .chip input:focus-visible + span {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  .status {
+    font-weight: 700;
+  }
+  .side {
+    position: sticky;
+    top: 7rem;
+    padding: 1.75rem;
+    border-radius: var(--radius-lg);
+    background: var(--color-white);
+  }
+  .next {
+    margin-top: 1rem;
+    display: grid;
+    gap: 0.75rem;
+    counter-reset: n;
+  }
+  .next li {
+    display: flex;
+    gap: 0.75rem;
+    counter-increment: n;
+  }
+  .next li::before {
+    content: counter(n);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 999px;
+    background: var(--color-lime);
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+</style>
+
+<script>
+  // Check required fields inline, then send to Web3Forms without leaving the page.
+  // Without JS the form still posts straight to Web3Forms.
+  const form = document.querySelector<HTMLFormElement>('[data-contact]');
+  const status = form?.querySelector<HTMLElement>('[data-status]');
+  const checks: [string, (v: string) => boolean][] = [
+    ['f-name', (v) => v.trim().length > 0],
+    ['f-email', (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())],
+    ['f-msg', (v) => v.trim().length > 0],
+  ];
+  const validate = () => {
+    let first: HTMLElement | null = null;
+    for (const [id, ok] of checks) {
+      const el = document.getElementById(id) as HTMLInputElement;
+      const err = document.getElementById(`${id}-err`)!;
+      const bad = !ok(el.value);
+      el.setAttribute('aria-invalid', String(bad));
+      err.hidden = !bad;
+      if (bad && !first) first = el;
+    }
+    first?.focus();
+    return !first;
+  };
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!validate() || !status) return;
+    const btn = form.querySelector('button')!;
+    btn.disabled = true;
+    status.textContent = 'Sending…';
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message);
+      form.reset();
+      status.textContent = 'Got it. Thanks for writing, we’ll be in touch soon.';
+    } catch {
+      status.textContent = `That didn’t send. Try again, or email us at ${form.dataset.email}.`;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>

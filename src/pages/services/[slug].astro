@@ -1,0 +1,255 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CtaBlock from '../../components/CtaBlock.astro';
+import { Image } from 'astro:assets';
+import { servicePages, servicePage } from '../../data/services';
+import { site, work } from '../../site';
+
+export const getStaticPaths = () => servicePages.map((s) => ({ params: { slug: s.slug } }));
+
+const s = servicePage(Astro.params.slug!);
+const url = `${site.url}/services/${s.slug}/`;
+const projects = s.work.map((slug) => work.find((w) => w.slug === slug)!).filter(Boolean);
+const related = s.related.map(servicePage);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Service',
+      name: s.h1,
+      serviceType: s.serviceType,
+      description: s.metaDesc,
+      url,
+      areaServed: 'Worldwide',
+      provider: { '@type': 'Organization', '@id': `${site.url}/#org`, name: site.name, url: `${site.url}/` },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${site.url}/` },
+        { '@type': 'ListItem', position: 2, name: 'Services', item: `${site.url}/services/` },
+        { '@type': 'ListItem', position: 3, name: s.h1, item: url },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: s.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    },
+  ],
+};
+---
+
+<BaseLayout title={s.metaTitle} description={s.metaDesc} jsonLd={jsonLd}>
+  <section class="wrap pt-32 pb-20 md:pt-40 md:pb-28">
+    <nav aria-label="Breadcrumb" class="text-sm text-ink-2">
+      <ol class="flex flex-wrap gap-2">
+        <li><a href="/" class="link">Home</a> /</li>
+        <li><a href="/services/" class="link">Services</a> /</li>
+        <li aria-current="page">{s.name}</li>
+      </ol>
+    </nav>
+    <p class="t-label mt-10 text-ink-2">Service {s.no}</p>
+    <h1 class="t-display mt-4 max-w-[16ch]" data-rise>{s.h1}</h1>
+    <p class="t-lead mt-8 max-w-[46ch] text-ink-2">{s.lead}</p>
+    <div class="mt-10 flex flex-wrap items-center gap-4">
+      <a href={site.bookingUrl} class="btn-arrow btn-arrow-lg"><span class="arrow-box" aria-hidden="true">→</span><span>Book a call</span></a>
+      <a href="#faq" class="link font-semibold">Questions first?</a>
+    </div>
+  </section>
+
+  <section class="bg-tex tone-white sheet-r" aria-labelledby="problem-h">
+    <div class="wrap section grid gap-10 md:grid-cols-12">
+      <h2 id="problem-h" class="t-h1 md:col-span-7" data-rise>
+        {s.problem.title} <span class="t-serif text-ink-2">{s.problem.soft}</span>
+      </h2>
+      <p class="t-lead md:col-span-5 md:col-start-8 md:pt-3" data-mark>{s.problem.text}</p>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="what-h">
+    <h2 id="what-h" class="t-h1">What we do</h2>
+    <ul class="mt-12 grid gap-4 md:grid-cols-2">
+      {
+        s.what.map((w, i) => (
+          <li class={`what tint-${s.tint}`}>
+            <span class="what-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="t-h3 mt-6">{w.t}</h3>
+            <p class="mt-3 text-ink-2">{w.d}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="on-ink bg-ink text-paper sheet-r" aria-labelledby="process-h">
+    <div class="wrap section">
+      <h2 id="process-h" class="t-h1">How it runs</h2>
+      <ol class="mt-14 grid gap-10 md:grid-cols-4">
+        {
+          s.process.map((p, i) => (
+            <li class="step">
+              <span class="step-dot" aria-hidden="true" />
+              <p class="t-label mt-6 text-lime">Step {i + 1}</p>
+              <h3 class="t-h3 mt-2">{p.t}</h3>
+              <p class="mt-2 text-mist">{p.d}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="bg-tex tone-sand" aria-labelledby="deliv-h">
+    <div class="wrap section grid gap-10 md:grid-cols-12">
+      <h2 id="deliv-h" class="t-h1 md:col-span-4">What you get</h2>
+      <ul class="grid gap-x-8 sm:grid-cols-2 md:col-span-8">
+        {s.deliverables.map((d) => <li class="deliv"><span class="dot text-[1.4rem]" aria-hidden="true" />{d}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="work-h">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <h2 id="work-h" class="t-h1">Work we’ve shipped</h2>
+      <a href="/work/" class="link font-semibold">All work</a>
+    </div>
+    <ul class="mt-12 grid gap-6 md:grid-cols-2">
+      {
+        projects.map((w) => (
+          <li>
+            <a href={`/work/${w.slug}/`} class="pcard">
+              <Image src={w.image} alt={w.alt} widths={[480, 800, 1200]} sizes="(min-width: 768px) 45vw, 90vw" class="pcard-img" />
+              <span class="pcard-meta">
+                <span class="t-h3 block">{w.name}</span>
+                <span class="mt-1 block text-[0.9rem] text-paper/80">{w.summary}</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section id="faq" class="bg-tex tone-white" aria-labelledby="faq-h">
+    <div class="wrap section grid gap-10 md:grid-cols-12">
+      <h2 id="faq-h" class="t-h1 md:col-span-4">Questions, answered</h2>
+      <div class="md:col-span-8">
+        {
+          s.faq.map((f) => (
+            <details class="faq">
+              <summary>{f.q}</summary>
+              <p class="pb-6 text-ink-2">{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="rel-h">
+    <h2 id="rel-h" class="t-h2">Pairs well with</h2>
+    <ul class="mt-8 grid gap-4 md:grid-cols-3">
+      {
+        related.map((r) => (
+          <li>
+            <a href={`/services/${r.slug}/`} class={`rel tint-${r.tint}`}>
+              <span class="t-label">Service {r.no}</span>
+              <span class="t-h3 mt-3 block">{r.h1}</span>
+              <span class="rel-arr" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <CtaBlock />
+</BaseLayout>
+
+<style>
+  .sheet-r {
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .what {
+    padding: 1.75rem;
+    border-radius: var(--radius-lg);
+  }
+  .what-n {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 999px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .step {
+    position: relative;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgb(255 255 255 / 0.15);
+  }
+  .step-dot {
+    position: absolute;
+    top: -0.45rem;
+    left: 0;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 99px;
+    background: var(--color-lime);
+  }
+  .deliv {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding-block: 0.8rem;
+    border-bottom: 1px solid var(--color-line);
+    font-weight: 600;
+  }
+  .faq {
+    border-bottom: 1px solid var(--color-line);
+  }
+  .faq summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.25rem;
+    font-weight: 700;
+    font-size: 1.1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq summary::after {
+    content: '+';
+    font-size: 1.5rem;
+    line-height: 1;
+    transition: rotate 300ms var(--ease-out);
+  }
+  .faq[open] summary::after {
+    rotate: 45deg;
+  }
+  .rel {
+    position: relative;
+    display: block;
+    height: 100%;
+    padding: 1.5rem 1.5rem 3.5rem;
+    border-radius: var(--radius-lg);
+    transition: transform 300ms var(--ease-out);
+  }
+  .rel-arr {
+    position: absolute;
+    right: 1.25rem;
+    bottom: 1.1rem;
+    font-size: 1.3rem;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .rel:hover {
+      transform: translateY(-4px);
+    }
+  }
+</style>

@@ -1,0 +1,148 @@
+import baisa from './assets/work/house-of-baisa.webp';
+import nathlibai from './assets/work/nathlibai.webp';
+import antariksh from './assets/work/antariksh-marbles.webp';
+import shamdihatti from './assets/work/sham-di-hatti.webp';
+
+// Single source for business details and service list. Placeholders are tracked in TODO-CONTENT.md.
+export const site = {
+  name: 'build.ish',
+  url: 'https://buildish.co',
+  tagline: 'Digital growth and creative studio',
+  description:
+    'build.ish is a founder-led studio for websites, Shopify, SEO, AI search optimization, Google and Meta ads, and AI automation.',
+  email: 'build.ish1@gmail.com',
+  phone: '+91 93433 53092',
+  bookingUrl: '/contact/', // TODO: real booking link (Cal.com / Calendly)
+  founder: 'Jay Paliwal',
+};
+
+// WhatsApp chat link with a ready-to-send first message.
+export const whatsapp = {
+  number: '919343353092',
+  message: "Hi build.ish! I found you on your website and I'd like to talk about a project.",
+};
+export const whatsappUrl = (message = whatsapp.message) => `https://wa.me/${whatsapp.number}?text=${encodeURIComponent(message)}`;
+
+export const nav = [
+  { href: '/services/', label: 'Services' },
+  { href: '/work/', label: 'Work' },
+  { href: '/about/', label: 'About' },
+  { href: '/blog/', label: 'Blog' },
+  { href: '/contact/', label: 'Contact' },
+];
+
+export const services = [
+  {
+    no: '01',
+    title: 'Websites and Shopify',
+    tags: ['UX', 'UI', 'DEV'],
+    blurb:
+      'Fast, sharp websites and Shopify stores that turn visitors into customers. Built to rank from the first deploy, not patched later.',
+    items: ['Website design', 'Web development', 'Shopify stores', 'Landing pages', 'Speed and Core Web Vitals', 'CMS setup'],
+    links: [
+      { href: '/services/website-design-development/', label: 'Website design and development' },
+      { href: '/services/shopify-development/', label: 'Shopify development' },
+    ],
+  },
+  {
+    no: '02',
+    title: 'SEO',
+    tags: ['SEO'],
+    blurb:
+      'Get found when people search. Technical fixes, content that answers real questions, and links that actually count.',
+    items: ['Technical SEO audits', 'Keyword and content strategy', 'On-page SEO', 'Local SEO', 'Link building', 'Monthly reporting'],
+    links: [{ href: '/services/seo/', label: 'SEO services' }],
+  },
+  {
+    no: '03',
+    title: 'AI search (AEO + GEO)',
+    tags: ['AEO', 'GEO'],
+    blurb:
+      'ChatGPT, Perplexity and Google AI answers are the new front page. We make your brand the one they quote.',
+    items: ['AI visibility audit', 'Answer-ready content', 'Schema and structured data', 'llms.txt and entity setup', 'Brand mentions', 'AI citation tracking'],
+    links: [{ href: '/services/ai-search-optimization/', label: 'AI search optimization' }],
+  },
+  {
+    no: '04',
+    title: 'Google and Meta ads',
+    tags: ['ADS'],
+    blurb:
+      'Paid campaigns built around revenue, not vanity clicks. Sharp creative, clean tracking, and budgets that go where they work.',
+    items: ['Google Search and Performance Max', 'Facebook and Instagram ads', 'Ad creative and copy', 'Conversion tracking', 'Landing page testing', 'Monthly reporting'],
+    links: [
+      { href: '/services/google-ads/', label: 'Google Ads management' },
+      { href: '/services/meta-ads/', label: 'Meta Ads management' },
+    ],
+  },
+  {
+    no: '05',
+    title: 'AI automation',
+    tags: ['AI'],
+    blurb:
+      'Custom AI workflows that do the boring work for you. Automate the busywork, save your time, and spend it on the stuff that grows the business.',
+    items: ['Workflow audits', 'Custom AI agents', 'CRM and lead automation', 'Content pipelines', 'Support chatbots', 'Zapier, Make and n8n builds'],
+    links: [{ href: '/services/ai-automation/', label: 'AI automation services' }],
+  },
+];
+
+export const work = [
+  {
+    slug: 'house-of-baisa',
+    name: 'House of Baisa',
+    url: 'https://www.houseofbaisa.com/',
+    image: baisa,
+    alt: 'House of Baisa homepage: a model in a black embroidered saree under the line Handcrafted Aangi Blouses, Sarees and Jaipuri Lehengas',
+    summary: 'Shopify store for handcrafted Aangi blouses, sarees and Jaipuri lehengas.',
+    brief: 'A handcrafted label needed a store that feels as rich as its Aangi blouses, sarees and Jaipuri lehengas, and that makes browsing the collections easy on a phone.',
+    did: 'Designed and built the Shopify store: a bold editorial homepage, clear collections for blouses, sarees and lehengas, and product pages that let the handwork do the selling.',
+    tags: ['SHOPIFY', 'UI'],
+    tint: 'blush',
+  },
+  {
+    slug: 'nathlibai',
+    name: 'Nathlibai',
+    url: 'https://nathlibai.com/',
+    image: nathlibai,
+    alt: 'Nathlibai homepage: a bride in an orange saree beside the headline Heirlooms of the Pink City',
+    summary: 'Shopify store for bridal heirlooms from Jaipur, the Pink City.',
+    brief: 'A bridal heirloom brand from the Pink City needed a store with the weight of a heritage label and the ease of modern shopping.',
+    did: 'Designed and built the Shopify store around big bridal imagery, with the jewellery collections one tap from the homepage and the heritage feel carried onto every page.',
+    tags: ['SHOPIFY', 'UI'],
+    tint: 'butter',
+  },
+  {
+    slug: 'antariksh-marbles',
+    name: 'Antariksh Marbles',
+    url: 'https://antarikshmarbles.com/',
+    image: antariksh,
+    alt: 'Antariksh Marbles homepage: a white marble reception desk and floor under the line Timeless Beauty in Every Vein',
+    summary: 'Website for a premium marble gallery.',
+    brief: 'A premium marble gallery needed a site that shows the stone at its best and makes it simple for architects and homeowners to get in touch.',
+    did: 'Designed and built the website: large, quiet photography that lets the marble speak, a clear tour of what the gallery offers, and an easy way to make an enquiry.',
+    tags: ['WEB', 'UI'],
+    tint: 'sky',
+  },
+  {
+    slug: 'sham-di-hatti',
+    name: 'Sham Di Hatti',
+    url: 'https://shamdihatti.com/',
+    image: shamdihatti,
+    alt: 'Sham Di Hatti homepage: floral china bowls and a grapefruit on a board, for a home and kitchen store since 1896',
+    summary: 'Shopify store for a home, kitchen and dining shop open since 1896.',
+    brief: 'A home, kitchen and dining shop trading since 1896 needed to bring its counter online without losing the old-shop warmth.',
+    did: 'Designed and built the Shopify store: home, kitchen and dining categories that are quick to browse, with pan-India delivery called out up front.',
+    tags: ['SHOPIFY', 'UI'],
+    tint: 'mint',
+  },
+];
+
+// JSON-LD BreadcrumbList for an inner page. Paths are site-relative with trailing slashes ('/services/').
+export const breadcrumbLd = (items: { name: string; path: string }[]) => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: [{ name: 'Home', path: '/' }, ...items].map((it, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: it.name,
+    item: `${site.url}${it.path}`,
+  })),
+});
