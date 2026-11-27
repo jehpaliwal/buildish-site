@@ -1,11 +1,12 @@
 // Page motion: smooth scroll + the scroll moments. Only runs when <html> has .motion
-// (set inline in BaseLayout: no reduced-motion preference and a pointer-sized screen).
+// (set inline in BaseLayout: on for every screen size unless the visitor prefers reduced motion).
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 
 const root = document.documentElement;
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const small = matchMedia('(max-width: 767px)').matches; // phones: no pinned card stack (cards are taller than the screen)
 
 // Hover bits that are fine everywhere except reduced motion.
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -139,7 +140,7 @@ function servicesStack(lenis: Lenis) {
 
   const pins = cards.map((c, i) => {
     const next = cards[i + 1] ?? after;
-    if (next) {
+    if (next && !small) {
       gsap
         .timeline({ scrollTrigger: { trigger: next, start: 'top bottom', end: 'top top', scrub: true } })
         .to(c, { scale: 0.92, ease: 'none' }, 0)
@@ -154,9 +155,9 @@ function servicesStack(lenis: Lenis) {
       c.classList.add('is-live');
     };
     ScrollTrigger.create({
-      trigger: c,
-      start: 'top center',
-      end: 'bottom center',
+      trigger: small ? c.querySelector<HTMLElement>('.svc-visual') ?? c : c,
+      start: small ? 'top 85%' : 'top center',
+      end: small ? 'bottom 15%' : 'bottom center',
       onToggle(self) {
         c.classList.toggle('is-live', self.isActive);
         clearInterval(loop);
@@ -166,8 +167,9 @@ function servicesStack(lenis: Lenis) {
         if (video) self.isActive ? video.play().catch(() => {}) : video.pause();
       },
     });
-    return ScrollTrigger.create({ trigger: c, start: 'top top', endTrigger: last, end: 'top top', pin: c !== last, pinSpacing: false });
+    return ScrollTrigger.create({ trigger: c, start: 'top top', endTrigger: last, end: 'top top', pin: c !== last && !small, pinSpacing: false });
   });
+  if (small) return; // phones: cards scroll normally; each card's demo plays when its visual is on screen
   // The last card holds still while the final sheet slides over it (its own pin, made after the others).
   if (after) ScrollTrigger.create({ trigger: last, start: 'top top', endTrigger: after, end: 'top top', pin: true, pinSpacing: false });
 
@@ -318,9 +320,12 @@ function wall() {
       });
     }
   };
+  // Tile height is set here, not by CSS aspect-ratio: iOS Safari ignores aspect-ratio on these absolutely placed tiles.
   const measure = () => {
-    const t = cols[0].tiles[0];
-    step = t.offsetHeight + (parseFloat(getComputedStyle(t.parentElement!.parentElement!).columnGap) || 16);
+    const col = cols[0].tiles[0].parentElement!;
+    const h = Math.round(col.clientWidth * 1.3); // 10:13 tiles
+    for (const c of cols) for (const t of c.tiles) t.style.height = `${h}px`;
+    step = h + (parseFloat(getComputedStyle(col.parentElement!).columnGap) || 16);
     place();
   };
   const tick = () => {

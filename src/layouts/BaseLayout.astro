@@ -50,10 +50,10 @@ const ogUrl = new URL(ogImage, Astro.site).href;
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
 
     <script is:inline>
-      // .motion turns on smooth scroll and the scroll moments; off for reduced motion and small screens.
+      // .motion turns on the scroll moments on every screen size (phones get lighter versions); off for reduced motion.
       (function (d) {
         d.classList.add('js');
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(min-width: 768px)').matches) d.classList.add('motion');
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion');
       })(document.documentElement);
     </script>
     <slot name="head" />

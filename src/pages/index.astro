@@ -395,7 +395,7 @@ const roadD = `M 500 0 C 500 60, 440 100, ${P[0][0]} ${P[0][1]}
           <button type="button" class="pp-sound" aria-pressed="false" data-film-sound><span aria-hidden="true">♪</span> <span data-label>Sound on</span></button>
         </div>
       </div>
-      <div class="md:col-span-5 md:col-start-8">
+      <div class="relative z-[2] md:col-span-5 md:col-start-8">
         <h2 id="practice-h" class="t-h1" data-rise>
           <Image src={logoInk} alt="build.ish" width={420} height={120} densities={[1, 2]} class="practice-logo" />
           in practice
@@ -490,6 +490,8 @@ const roadD = `M 500 0 C 500 60, 440 100, ${P[0][0]} ${P[0][1]}
     btn.setAttribute('aria-pressed', String(on));
     btn.querySelector('[data-label]')!.textContent = on ? 'Sound off' : 'Sound on';
   });
+  // Tap the film to play or pause (iPhones in Low Power Mode block autoplay and show a play icon instead).
+  film?.addEventListener('click', () => (film.paused ? film.play().catch(() => {}) : film.pause()));
 </script>
 
 <style>
@@ -650,21 +652,27 @@ const roadD = `M 500 0 C 500 60, 440 100, ${P[0][0]} ${P[0][1]}
       display: none;
     }
   }
+  /* Phones: two small stickers, fully on screen, clear of the headline, buttons and the WhatsApp button. */
   @media (max-width: 767px) {
     .card-ui {
-      width: 12rem;
-      padding: 0.75rem;
-      font-size: 0.85em;
+      width: 10.5rem;
+      padding: 0.65rem 0.75rem;
+      font-size: 0.8em;
+    }
+    .card-ui.bg-lime {
+      width: 7.5rem;
     }
     .s1 {
-      left: -2.5rem;
-      top: 12%;
+      left: 0.75rem;
+      top: 13%;
     }
-    .s2 {
-      right: -3rem;
+    .s5 {
+      display: block;
+      left: 1rem;
       top: auto;
-      bottom: 6%;
+      bottom: 4%;
     }
+    .s2,
     .s3,
     .s4 {
       display: none;
@@ -1125,6 +1133,11 @@ const roadD = `M 500 0 C 500 60, 440 100, ${P[0][0]} ${P[0][1]}
     opacity: 1;
     pointer-events: auto;
   }
+  @media (max-width: 767px) {
+    :global(html.motion) .svc-nav {
+      display: none; /* phones: no pinned stack to jump around in */
+    }
+  }
   .svc-pill {
     display: flex;
     align-items: center;
@@ -1400,6 +1413,12 @@ const roadD = `M 500 0 C 500 60, 440 100, ${P[0][0]} ${P[0][1]}
     background: url('/paper.webp') 0 0 / 736px, var(--c);
     background-blend-mode: multiply;
     rotate: var(--r);
+  }
+  /* Phones: the bottom-centre shape would sit right on the heading under the card. */
+  @media (max-width: 767px) {
+    .blob:nth-child(5) {
+      display: none;
+    }
   }
   @media (min-width: 768px) {
     .blob {
