@@ -49,6 +49,7 @@ if (root.classList.contains('motion')) {
   road();
   work();
   roadStack(); // after work(): its pin (above the road) adds scroll length these triggers must account for
+  collapse();
   document.fonts.ready.then(() => ScrollTrigger.refresh());
 }
 
@@ -383,7 +384,8 @@ function wall() {
 function work() {
   const sec = document.querySelector<HTMLElement>('[data-work]');
   const track = sec?.querySelector<HTMLElement>('[data-work-track]');
-  if (!sec || !track) return;
+  const stage = sec?.querySelector<HTMLElement>('.work-stage');
+  if (!sec || !track || !stage) return;
   const count = sec.querySelector('[data-work-count]');
   const cards = gsap.utils.toArray<HTMLElement>('.work-card', track);
   // Travel until the last card ("Your brand, next?") sits in the middle of the screen, then let go.
@@ -391,7 +393,9 @@ function work() {
     const lastCard = cards[cards.length - 1];
     return lastCard.offsetLeft + lastCard.offsetWidth / 2 - innerWidth / 2;
   };
-
+  // The stage stays pinned one extra screen after the ride, so the road (pulled up by a screen, see collapse())
+  // slides over it while it shrinks back.
+  ScrollTrigger.create({ trigger: sec, start: 'top top', end: () => `+=${distance() + innerHeight}`, pin: stage, invalidateOnRefresh: true });
   gsap.to(track, {
     x: () => -distance(),
     ease: 'none',
@@ -399,7 +403,6 @@ function work() {
       trigger: sec,
       start: 'top top',
       end: () => `+=${distance()}`,
-      pin: sec.querySelector('.work-stage'),
       scrub: 0.6,
       invalidateOnRefresh: true,
       onUpdate(self) {
@@ -420,6 +423,34 @@ function work() {
       },
     ),
   );
+}
+
+// Home page, after the services: the road slides up over the work section, then the closing CTA over the road.
+// The section underneath holds still (both are GSAP pins: sticky positioning skews ScrollTrigger's measurements)
+// and shrinks back and dims as the next one covers it.
+function collapse() {
+  const stage = document.querySelector<HTMLElement>('[data-work] .work-stage');
+  const road = document.querySelector<HTMLElement>('[data-road]');
+  const cta = road?.nextElementSibling as HTMLElement | null;
+  if (!stage || !road || !cta) return;
+  // Road starts a screen early, over the last (extra) screen of the work pin (see work()).
+  const pull = () => (road.style.marginTop = `-${innerHeight}px`);
+  pull();
+  ScrollTrigger.addEventListener('refreshInit', pull);
+  // Road holds by its bottom edge (so it's read in full first) while the CTA slides over it.
+  ScrollTrigger.create({ trigger: road, start: 'bottom bottom', endTrigger: cta, end: 'top top', pin: true, pinSpacing: false });
+  for (const [shrink, over] of [
+    [stage, road],
+    [road, cta],
+  ]) {
+    shrink.style.transformOrigin = '50% 100%';
+    gsap.fromTo(
+      shrink,
+      { scale: 1, filter: 'brightness(1)' },
+      { scale: 0.92, filter: 'brightness(0.62)', ease: 'none', immediateRender: false, scrollTrigger: { trigger: over, start: 'top bottom', end: 'top top', scrub: true } },
+    );
+  }
+  ScrollTrigger.refresh();
 }
 
 function magnetic() {
