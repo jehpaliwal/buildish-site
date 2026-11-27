@@ -437,8 +437,10 @@ function collapse() {
   const pull = () => (road.style.marginTop = `-${innerHeight}px`);
   pull();
   ScrollTrigger.addEventListener('refreshInit', pull);
-  // Road holds by its bottom edge (so it's read in full first) while the CTA slides over it.
-  ScrollTrigger.create({ trigger: road, start: 'bottom bottom', endTrigger: cta, end: 'top top', pin: true, pinSpacing: false });
+  // Road holds by its bottom edge (so it's read in full first) while the CTA slides over it. On phones the CTA is
+  // shorter than the screen, so the road lets go once the CTA is fully in view, before the footer scrolls in.
+  const ctaEnd = () => (cta.offsetHeight < innerHeight ? 'bottom bottom' : 'top top');
+  ScrollTrigger.create({ trigger: road, start: 'bottom bottom', endTrigger: cta, end: ctaEnd, pin: true, pinSpacing: false });
   for (const [shrink, over] of [
     [stage, road],
     [road, cta],
@@ -447,7 +449,7 @@ function collapse() {
     gsap.fromTo(
       shrink,
       { scale: 1, filter: 'brightness(1)' },
-      { scale: 0.92, filter: 'brightness(0.62)', ease: 'none', immediateRender: false, scrollTrigger: { trigger: over, start: 'top bottom', end: 'top top', scrub: true } },
+      { scale: 0.92, filter: 'brightness(0.62)', ease: 'none', immediateRender: false, scrollTrigger: { trigger: over, start: 'top bottom', end: over === cta ? ctaEnd : 'top top', scrub: true } },
     );
   }
   ScrollTrigger.refresh();
