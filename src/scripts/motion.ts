@@ -138,9 +138,16 @@ function servicesStack(lenis: Lenis) {
   const setActive = (i: number) => pills.forEach((p, k) => (k === i ? p.setAttribute('aria-current', 'true') : p.removeAttribute('aria-current')));
   setActive(0);
 
+  // Phones: tall cards stick by their bottom edge (CSS sticky, see index.astro) so the whole card is read first.
+  if (small) {
+    const stick = () => cards.forEach((c) => c.style.setProperty('--stick', `${Math.min(0, innerHeight - c.offsetHeight)}px`));
+    stick();
+    addEventListener('resize', stick);
+  }
+
   const pins = cards.map((c, i) => {
-    const next = cards[i + 1] ?? after;
-    if (next && !small) {
+    const next = cards[i + 1] ?? (small ? null : after); // phones: the section after the stack doesn't overlap the last card
+    if (next) {
       gsap
         .timeline({ scrollTrigger: { trigger: next, start: 'top bottom', end: 'top top', scrub: true } })
         .to(c, { scale: 0.92, ease: 'none' }, 0)

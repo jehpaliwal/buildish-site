@@ -762,6 +762,15 @@ const roadD = `M 500 0 C 500 60, 440 100, ${P[0][0]} ${P[0][1]}
     box-shadow: 0 -24px 50px -30px color-mix(in srgb, var(--color-ink) 35%, transparent);
     transform-origin: 50% 0;
   }
+  /* Phones: cards stack with sticky instead of pins. --stick (motion.ts) is how far a tall card sits above the
+     top, so it only sticks once its bottom edge is on screen; then the next card slides over it. */
+  @media (max-width: 767px) {
+    :global(html.motion) .svc-card {
+      position: sticky;
+      top: var(--stick, 0px);
+      transform-origin: 50% 100%;
+    }
+  }
   .svc-inner {
     position: relative;
     padding-block: 3rem 4rem;
