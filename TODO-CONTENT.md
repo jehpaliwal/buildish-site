@@ -3,7 +3,7 @@
 What's still open. No `[TODO]` markers are visible on the site any more: copy marked "written by Claude" below is live but worth a read so it sounds like you.
 
 ## Before launch
-- [ ] Web3Forms access key: get one free at web3forms.com using build.ish1@gmail.com, put it in `.env` as `WEB3FORMS_KEY=...` and in the Cloudflare Pages environment variables. Until then the contact form shows an error on send (email and WhatsApp still work).
+- [x] Web3Forms access key: set in `src/pages/contact.astro` (public by design). In the Web3Forms dashboard, restrict it to the buildish.in domain.
 
 ## Global (`src/site.ts`)
 - [x] Email: build.ish1@gmail.com
@@ -12,7 +12,7 @@ What's still open. No `[TODO]` markers are visible on the site any more: copy ma
 - [x] Favicon: the logo spark traced from the logo (ink rays + lime dot on white), as SVG, ICO, Apple touch icon and 192/512 PNGs
 - [ ] Logo as SVG (the header and footer still use a PNG cut from the supplied image)
 - [ ] Social profile URLs (for footer + `sameAs` in JSON-LD)
-- [ ] Later: move to a hello@buildish.co inbox once the domain is bought (change `email` in one place)
+- [ ] Later: move to a hello@buildish.in inbox (domain is live) (change `email` in one place)
 
 ## Work (`src/site.ts` → `work`)
 Covers are homepage screenshots taken 2026-11-26.

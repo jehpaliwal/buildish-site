@@ -3,8 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import { breadcrumbLd, services, site, whatsappUrl } from '../site';
 
-// Web3Forms access key: set WEB3FORMS_KEY in .env (it is meant to be public in the page, Web3Forms ties it to your inbox).
-const accessKey = import.meta.env.WEB3FORMS_KEY ?? '';
+// Web3Forms access key for build.ish1@gmail.com. It is public by design (it only names the inbox), so it lives here;
+// a WEB3FORMS_KEY env var, if set, overrides it.
+const accessKey = import.meta.env.WEB3FORMS_KEY || '4c620f09-6678-4b84-9520-f7e53bfe4fc6';
 const interests = services.map((s) => s.title);
 
 const jsonLd = {
@@ -30,8 +31,8 @@ const jsonLd = {
   <section class="wrap grid gap-14 pb-24 md:grid-cols-12 md:pb-36">
     <form class="form md:col-span-7" action="https://api.web3forms.com/submit" method="POST" data-contact data-email={site.email} novalidate>
       <input type="hidden" name="access_key" value={accessKey} />
-      <input type="hidden" name="subject" value="New enquiry from buildish.co" />
-      <input type="hidden" name="from_name" value="buildish.co" />
+      <input type="hidden" name="subject" value="New enquiry from buildish.in" />
+      <input type="hidden" name="from_name" value="buildish.in" />
       {/* Honeypot: real people never see or fill this. */}
       <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" />
 

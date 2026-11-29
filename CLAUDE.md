@@ -2,7 +2,7 @@ build.ish — agency website
 Project
 
 * Site for build.ish, a digital growth & creative studio run by founder Jay Paliwal (India).
-* Domain: buildish.co (not bought yet — use it in canonical/sitemap config anyway).
+* Domain: buildish.in (live). Use it for canonical, sitemap and all absolute URLs.
 * Audience: US/global clients first, India second. Prices/claims in USD where shown.
 * Services: websites & Shopify, SEO, AEO/GEO (AI search visibility), Google Ads & Meta Ads, AI automation.
 * Goal: a real multi-page site that ranks on Google and gets cited by AI search. Not a landing page.
@@ -52,7 +52,7 @@ Each service page: H1 with its main keyword, problem → what we do → process 
 
 SEO & AI-search requirements (every page)
 
-* Unique `<title>` (≤60 chars) and meta description (≤155), one H1, logical H2/H3, canonical URL on buildish.co.
+* Unique `<title>` (≤60 chars) and meta description (≤155), one H1, logical H2/H3, canonical URL on buildish.in.
 * Open Graph + Twitter tags with an OG image.
 * `@astrojs/sitemap`, `robots.txt`, and `/llms.txt` summarising the business and pages.
 * JSON-LD: `Organization` + `ProfessionalService` (home), `Service` (service pages), `BreadcrumbList` (inner pages), `FAQPage` (where FAQs exist), `BlogPosting` (posts).

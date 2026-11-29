@@ -6,7 +6,7 @@ import shamdihatti from './assets/work/sham-di-hatti.webp';
 // Single source for business details and service list. Placeholders are tracked in TODO-CONTENT.md.
 export const site = {
   name: 'build.ish',
-  url: 'https://buildish.co',
+  url: 'https://buildish.in',
   tagline: 'Digital growth and creative studio',
   description:
     'build.ish is a founder-led studio for websites, Shopify, SEO, AI search optimization, Google and Meta ads, and AI automation.',

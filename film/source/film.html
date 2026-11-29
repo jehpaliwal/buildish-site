@@ -301,7 +301,7 @@ const LINES = [
   [31.2, 34.4, 'Google and Meta ads that only land on people who want this.'],
   [34.7, 37.9, 'And AI automation for the chores nobody misses.'],
   [38.2, 41.4, "Now customers find her. That's the whole job."],
-  [41.7, 43.4, 'build.ish. buildish.co', true], // spoken over the end card, no caption
+  [41.7, 43.4, 'build.ish. buildish.in', true], // spoken over the end card, no caption
 ];
 window.LINES = LINES;
 function caption(t) {
@@ -656,7 +656,7 @@ function endCard(t, squash = 0) {
   ctx.restore();
   if (t < 1.12) pencil(x0 + w * p, 520 + Math.sin(t * 40) * 26, 0.45);
   else if (t < 1.6) { const u = expIn(seg(t, 1.12, 1.6)); pencil(lerp(x0 + w, 2000, u), lerp(520, -300, u), 0.5); }
-  if (t > 1.2) { const sp = spring(t - 1.2, 9, 17); ctx.save(); ctx.translate(W / 2, 700); ctx.scale(sp, sp); htext('buildish.co', 0, 0, 96, { weight: 600 }); ctx.restore(); }
+  if (t > 1.2) { const sp = spring(t - 1.2, 9, 17); ctx.save(); ctx.translate(W / 2, 700); ctx.scale(sp, sp); htext('buildish.in', 0, 0, 96, { weight: 600 }); ctx.restore(); }
 }
 function s12(t) { endCard(t); }
 
