@@ -1108,22 +1108,5 @@ $("burger").onclick = () => { const open = $("nav").classList.toggle("open"); $(
 document.querySelectorAll("nav a").forEach(a => a.addEventListener("click", () => { $("nav").classList.remove("open"); $("burger").setAttribute("aria-expanded", false); }));
 $("news").onsubmit = e => { e.preventDefault(); e.target.innerHTML = '<p style="padding:12px 0;color:#fff">Thank you, you\'re subscribed.</p>'; };
 </script>
-
-<!-- build.ish: this is a concept website, not a real clinic -->
-<a href="https://buildish.in/work/sanjeevani-hospital/" class="bi-concept" target="_blank" rel="noopener" aria-label="Concept website designed by build.ish. Not a real clinic. See the case study.">
-  <span class="bi-dot" aria-hidden="true"></span><span>Concept site by <b>build.ish</b> · not a real clinic</span>
-</a>
-<style>
-  .bi-concept { position: fixed; left: 12px; bottom: 12px; z-index: 2147483000; display: inline-flex; align-items: center; gap: 8px;
-    padding: 8px 12px 8px 10px; border-radius: 999px; background: #151f2a; color: #f5f2ea; text-decoration: none;
-    font: 500 12px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: .01em; box-shadow: 0 8px 24px -8px rgba(0,0,0,.45); }
-  .bi-concept b { font-weight: 700; color: #fff; }
-  .bi-concept:hover b { text-decoration: underline; text-decoration-color: #6ce406; text-underline-offset: 3px; }
-  .bi-concept:focus-visible { outline: 2px solid #6ce406; outline-offset: 2px; }
-  .bi-dot { width: 8px; height: 8px; border-radius: 50%; background: #6ce406; flex-shrink: 0; }
-  /* Phones: sit above the demos' sticky bottom bars (e.g. the hospital's Emergency / Book buttons). */
-  @media (max-width: 900px) { .bi-concept { bottom: 84px; left: 10px; padding: 7px 11px 7px 9px; font-size: 11px; } }
-  @media print { .bi-concept { display: none; } }
-</style>
 </body>
 </html>

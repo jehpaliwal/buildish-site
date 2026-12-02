@@ -91,7 +91,7 @@ export const work = [
   {
     slug: 'sanjeevani-hospital',
     name: 'Sanjeevani Hospital',
-    url: 'https://buildish.in/demo/sanjeevani-hospital/',
+    url: 'https://buildish.in/sanjeevani-hospital/',
     image: sanjeevani,
     alt: 'Sanjeevani Hospital concept homepage: the headline Advanced care, close to home beside a book-an-appointment panel',
     summary: 'Concept website for a multispeciality hospital: find a doctor, book in three steps, emergency one tap away.',
@@ -148,11 +148,11 @@ export const work = [
     tags: ['SHOPIFY', 'UI'],
     tint: 'mint',
   },
-  // Concept builds: sample sites hosted at /demo/ (public/demo/), labelled as concepts everywhere they appear.
+  // Concept builds: sample sites hosted at /sanjeevani-hospital/ and /muskaan-dental/ (public/), tagged CONCEPT in the work lists.
   {
     slug: 'muskaan-dental-studio',
     name: 'Muskaan Dental Studio',
-    url: 'https://buildish.in/demo/muskaan-dental/',
+    url: 'https://buildish.in/muskaan-dental/',
     image: muskaan,
     alt: 'Muskaan Dental Studio concept homepage: a dentist at work beside the headline Gentle, painless care for a smile you’ll be proud of',
     summary: 'Concept website for a modern dental clinic: online booking, WhatsApp confirmations, built for phones.',

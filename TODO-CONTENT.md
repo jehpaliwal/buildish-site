@@ -21,11 +21,11 @@ Covers are homepage screenshots taken 2026-11-26.
 - [ ] Results: the case studies show a "See it live" link instead. Add a Results row back only with real numbers you can back up
 - [ ] Client quote per project, only if the client actually said it
 
-## Concept sites (`public/demo/`, `src/site.ts` → `work`)
-Muskaan Dental Studio and Sanjeevani Hospital are sample builds, live at buildish.in/demo/muskaan-dental/ and /demo/sanjeevani-hospital/.
-They carry a "Concept site by build.ish · not a real clinic" pill, are hidden from Google (noindex), and are tagged CONCEPT in the work lists.
-- [ ] If you edit a demo, edit the original in `Documents/dental website/`, then run `python scripts/sync-demos.py` (it re-copies and adds the pill and noindex)
-- [ ] Their claims (NABH, bed counts, years, reviews) are fictional: keep the concept label on whenever they're public
+## Concept sites (`public/sanjeevani-hospital/`, `public/muskaan-dental/`, `src/site.ts` → `work`)
+Sanjeevani Hospital and Muskaan Dental Studio are sample builds, live at buildish.in/sanjeevani-hospital/ and buildish.in/muskaan-dental/
+(old /demo/ links forward there). Hidden from Google (noindex) and tagged CONCEPT in the work lists; no on-site concept label.
+- [ ] If you edit a demo, edit the original in `Documents/dental website/`, then run `python scripts/sync-demos.py` (it re-copies and adds noindex)
+- [ ] Their claims (NABH, bed counts, years, reviews) are fictional: say they're samples when you share the links
 
 ## Home (`src/pages/index.astro`)
 - [ ] SEO + AI search cards show build.ish winning "best website agency" searches. That's an illustration, not a real result; swap for real screenshots once build.ish actually ranks or gets cited
