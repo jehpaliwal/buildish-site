@@ -2,6 +2,8 @@ import baisa from './assets/work/house-of-baisa.webp';
 import nathlibai from './assets/work/nathlibai.webp';
 import antariksh from './assets/work/antariksh-marbles.webp';
 import shamdihatti from './assets/work/sham-di-hatti.webp';
+import muskaan from './assets/work/muskaan-dental.webp';
+import sanjeevani from './assets/work/sanjeevani-hospital.webp';
 
 // Single source for business details and service list. Placeholders are tracked in TODO-CONTENT.md.
 export const site = {
@@ -133,6 +135,31 @@ export const work = [
     did: 'Designed and built the Shopify store: home, kitchen and dining categories that are quick to browse, with pan-India delivery called out up front.',
     tags: ['SHOPIFY', 'UI'],
     tint: 'mint',
+  },
+  // Concept builds: sample sites hosted at /demo/ (public/demo/), labelled as concepts everywhere they appear.
+  {
+    slug: 'muskaan-dental-studio',
+    name: 'Muskaan Dental Studio',
+    url: 'https://buildish.in/demo/muskaan-dental/',
+    image: muskaan,
+    alt: 'Muskaan Dental Studio concept homepage: a dentist at work beside the headline Gentle, painless care for a smile you’ll be proud of',
+    summary: 'Concept website for a modern dental clinic: online booking, WhatsApp confirmations, built for phones.',
+    brief: 'A sample build showing what a neighbourhood dental clinic’s site can do: feel calm and trustworthy, explain treatments plainly, and turn visits into booked appointments.',
+    did: 'Designed and built the full site: treatments, doctors, smile gallery, patient stories, timings and FAQs, with an appointment form that confirms on WhatsApp and a phone layout made for one-thumb booking.',
+    tags: ['CONCEPT', 'WEB', 'UI'],
+    tint: 'sky',
+  },
+  {
+    slug: 'sanjeevani-hospital',
+    name: 'Sanjeevani Hospital',
+    url: 'https://buildish.in/demo/sanjeevani-hospital/',
+    image: sanjeevani,
+    alt: 'Sanjeevani Hospital concept homepage: the headline Advanced care, close to home beside a book-an-appointment panel',
+    summary: 'Concept website for a multispeciality hospital: find a doctor, book in three steps, emergency one tap away.',
+    brief: 'A sample build showing how a busy multispeciality hospital can make the essentials easy: finding the right doctor, booking a visit and reaching emergency care fast.',
+    did: 'Designed and built the full site: specialities, doctors, facilities, health checks and patient stories, a three-step appointment flow that confirms on WhatsApp, and one-tap emergency and booking buttons on phones.',
+    tags: ['CONCEPT', 'WEB', 'UI'],
+    tint: 'butter',
   },
 ];
 

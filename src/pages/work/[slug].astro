@@ -14,6 +14,7 @@ const next = work[(i + 1) % work.length];
 // Services shown on a project are the ones that list it as related work (src/data/services.ts).
 const usedIn = servicePages.filter((s) => s.work.includes(w.slug)).slice(0, 3);
 const shopify = w.tags.includes('SHOPIFY');
+const concept = w.tags.includes('CONCEPT'); // sample builds, not client work: say so in titles and copy
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -24,7 +25,7 @@ const jsonLd = {
     ]),
     {
       '@type': 'CreativeWork',
-      name: `${w.name} ${shopify ? 'Shopify store' : 'website'}`,
+      name: `${w.name} ${concept ? 'concept website' : shopify ? 'Shopify store' : 'website'}`,
       description: w.summary,
       url: `${site.url}/work/${w.slug}/`,
       creator: { '@id': `${site.url}/#org` },
@@ -35,8 +36,8 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  title={`${w.name}: ${shopify ? 'Shopify Store' : 'Website'} Case Study | build.ish`.slice(0, 60)}
-  description={`${w.summary} See the ${shopify ? 'Shopify store' : 'website'} build.ish designed and built for ${w.name}.`.slice(0, 155)}
+  title={`${w.name}: ${concept ? 'Concept Website' : shopify ? 'Shopify Store' : 'Website'}${concept ? '' : ' Case Study'} | build.ish`.slice(0, 60)}
+  description={(concept ? `${w.summary} A concept site designed and built by build.ish. Open the live demo.` : `${w.summary} See the ${shopify ? 'Shopify store' : 'website'} build.ish designed and built for ${w.name}.`).slice(0, 155)}
   jsonLd={jsonLd}
 >
   <PageHero
@@ -46,7 +47,7 @@ const jsonLd = {
     lead={w.summary}
   >
     <div class="mt-10 flex flex-wrap items-center gap-6">
-      <a href={w.url} class="btn-arrow" rel="noopener" target="_blank"><span class="arrow-box" aria-hidden="true">↗</span><span>Visit the live site</span></a>
+      <a href={w.url} class="btn-arrow" rel="noopener" target="_blank"><span class="arrow-box" aria-hidden="true">↗</span><span>{concept ? 'Open the live demo' : 'Visit the live site'}</span></a>
     </div>
   </PageHero>
 
@@ -69,7 +70,7 @@ const jsonLd = {
           <dd>{w.did}</dd>
         </div>
         <div>
-          <dt class="t-h3">See it live</dt>
+          <dt class="t-h3">{concept ? 'Try the demo' : 'See it live'}</dt>
           <dd>
             <a href={w.url} class="link font-semibold" rel="noopener" target="_blank">{w.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a>
           </dd>

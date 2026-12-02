@@ -11,6 +11,10 @@ import antM1 from '../../assets/work/mobile/antariksh-marbles-m1.jpg';
 import antM2 from '../../assets/work/mobile/antariksh-marbles-m2.jpg';
 import shamM1 from '../../assets/work/mobile/sham-di-hatti-m1.jpg';
 import shamM2 from '../../assets/work/mobile/sham-di-hatti-m2.jpg';
+import muskM1 from '../../assets/work/mobile/muskaan-dental-m1.jpg';
+import muskM2 from '../../assets/work/mobile/muskaan-dental-m2.jpg';
+import sanjM1 from '../../assets/work/mobile/sanjeevani-hospital-m1.jpg';
+import sanjM2 from '../../assets/work/mobile/sanjeevani-hospital-m2.jpg';
 
 const by = Object.fromEntries(work.map((w) => [w.slug, w]));
 
@@ -27,10 +31,10 @@ const P = (slug: string, img: ImageMetadata): Tile => ({ kind: 'project', slug, 
 const desk = (slug: string) => by[slug].image;
 // Columns 3 and 4 hide on phones, so column 1 carries every project.
 const columns: Tile[][] = [
-  [P('house-of-baisa', baisaM1), { kind: 'word', text: 'Websites', tone: 'blush' }, P('nathlibai', nathM2), { kind: 'spark', tone: 'lime' }, P('antariksh-marbles', antM1), { kind: 'cta' }, P('sham-di-hatti', shamM2)],
-  [{ kind: 'video' }, P('nathlibai', nathM1), { kind: 'word', text: 'Shopify', tone: 'ink' }, P('sham-di-hatti', desk('sham-di-hatti')), { kind: 'spark', tone: 'ink' }, P('house-of-baisa', baisaM2), { kind: 'word', text: 'Less boring', tone: 'sky' }],
-  [P('antariksh-marbles', desk('antariksh-marbles')), { kind: 'word', text: 'Made in India', tone: 'butter' }, P('sham-di-hatti', shamM1), P('nathlibai', desk('nathlibai')), { kind: 'spark', tone: 'lime' }, P('house-of-baisa', desk('house-of-baisa')), { kind: 'word', text: 'Ka-ching!', tone: 'butter' }],
-  [P('antariksh-marbles', antM2), { kind: 'word', text: 'Built to rank', tone: 'sky' }, P('house-of-baisa', baisaM1), { kind: 'spark', tone: 'ink' }, P('nathlibai', nathM1), { kind: 'word', text: 'Sells, too', tone: 'blush' }, P('sham-di-hatti', shamM1)],
+  [P('house-of-baisa', baisaM1), { kind: 'word', text: 'Websites', tone: 'blush' }, P('nathlibai', nathM2), P('muskaan-dental-studio', muskM1), { kind: 'spark', tone: 'lime' }, P('antariksh-marbles', antM1), { kind: 'cta' }, P('sham-di-hatti', shamM2), P('sanjeevani-hospital', sanjM2)],
+  [{ kind: 'video' }, P('nathlibai', nathM1), { kind: 'word', text: 'Shopify', tone: 'ink' }, P('sham-di-hatti', desk('sham-di-hatti')), { kind: 'spark', tone: 'ink' }, P('sanjeevani-hospital', sanjM1), P('house-of-baisa', baisaM2), { kind: 'word', text: 'Less boring', tone: 'sky' }, P('muskaan-dental-studio', desk('muskaan-dental-studio'))],
+  [P('antariksh-marbles', desk('antariksh-marbles')), { kind: 'word', text: 'Made in India', tone: 'butter' }, P('sham-di-hatti', shamM1), P('nathlibai', desk('nathlibai')), { kind: 'spark', tone: 'lime' }, P('house-of-baisa', desk('house-of-baisa')), P('muskaan-dental-studio', muskM2), { kind: 'word', text: 'Ka-ching!', tone: 'butter' }],
+  [P('antariksh-marbles', antM2), { kind: 'word', text: 'Built to rank', tone: 'sky' }, P('house-of-baisa', baisaM1), { kind: 'spark', tone: 'ink' }, P('nathlibai', nathM1), { kind: 'word', text: 'Sells, too', tone: 'blush' }, P('sanjeevani-hospital', desk('sanjeevani-hospital')), P('sham-di-hatti', shamM1)],
 ];
 // Same speed family as a pinned-up wall: all move together, each a touch faster than the last.
 const speeds = [1, 1.12, 1.24, 1.47];
@@ -58,7 +62,7 @@ const jsonLd = {
 
 <BaseLayout
   title="Work: Websites and Shopify Stores We Built | build.ish"
-  description="Selected work from build.ish: Shopify stores and websites for fashion, bridal, home and marble brands. See the sites and what went into them."
+  description="Selected work from build.ish: Shopify stores and websites for fashion, bridal, home and marble brands, plus concept sites for a clinic and a hospital."
   jsonLd={jsonLd}
 >
   <section class="wall-wrap" aria-labelledby="work-h1" data-wall>
