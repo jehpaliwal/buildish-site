@@ -49,7 +49,7 @@ const jsonLd = {
 
 const svcTint = ['sky', 'mint', 'blush', 'butter', 'sky'];
 const svcShort = ['Websites', 'SEO', 'AI search', 'Ads', 'Automation'];
-const [baisa] = work;
+const baisa = work.find((w) => w.slug === 'house-of-baisa')!; // by slug: the work list order is editorial
 
 const steps = [
   { n: '01', title: 'Dig in', text: 'We listen first. What should the site do, and who does it need to win over?', tag: 'Kick-off call' },

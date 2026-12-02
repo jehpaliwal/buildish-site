@@ -89,6 +89,18 @@ export const services = [
 
 export const work = [
   {
+    slug: 'sanjeevani-hospital',
+    name: 'Sanjeevani Hospital',
+    url: 'https://buildish.in/demo/sanjeevani-hospital/',
+    image: sanjeevani,
+    alt: 'Sanjeevani Hospital concept homepage: the headline Advanced care, close to home beside a book-an-appointment panel',
+    summary: 'Concept website for a multispeciality hospital: find a doctor, book in three steps, emergency one tap away.',
+    brief: 'A sample build showing how a busy multispeciality hospital can make the essentials easy: finding the right doctor, booking a visit and reaching emergency care fast.',
+    did: 'Designed and built the full site: specialities, doctors, facilities, health checks and patient stories, a three-step appointment flow that confirms on WhatsApp, and one-tap emergency and booking buttons on phones.',
+    tags: ['CONCEPT', 'WEB', 'UI'],
+    tint: 'butter',
+  },
+  {
     slug: 'house-of-baisa',
     name: 'House of Baisa',
     url: 'https://www.houseofbaisa.com/',
@@ -148,18 +160,6 @@ export const work = [
     did: 'Designed and built the full site: treatments, doctors, smile gallery, patient stories, timings and FAQs, with an appointment form that confirms on WhatsApp and a phone layout made for one-thumb booking.',
     tags: ['CONCEPT', 'WEB', 'UI'],
     tint: 'sky',
-  },
-  {
-    slug: 'sanjeevani-hospital',
-    name: 'Sanjeevani Hospital',
-    url: 'https://buildish.in/demo/sanjeevani-hospital/',
-    image: sanjeevani,
-    alt: 'Sanjeevani Hospital concept homepage: the headline Advanced care, close to home beside a book-an-appointment panel',
-    summary: 'Concept website for a multispeciality hospital: find a doctor, book in three steps, emergency one tap away.',
-    brief: 'A sample build showing how a busy multispeciality hospital can make the essentials easy: finding the right doctor, booking a visit and reaching emergency care fast.',
-    did: 'Designed and built the full site: specialities, doctors, facilities, health checks and patient stories, a three-step appointment flow that confirms on WhatsApp, and one-tap emergency and booking buttons on phones.',
-    tags: ['CONCEPT', 'WEB', 'UI'],
-    tint: 'butter',
   },
 ];
 
