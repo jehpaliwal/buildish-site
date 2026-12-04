@@ -30,6 +30,8 @@ export const nav = [
   { href: '/work/', label: 'Work' },
   { href: '/about/', label: 'About' },
   { href: '/blog/', label: 'Blog' },
+  // Wedding invitation websites: a separate app (Cloudflare Worker "buildish-invites", source in Documents/AI wedding invitation)
+  { href: 'https://invite.buildish.in/', label: 'Buildish Invites' },
   { href: '/contact/', label: 'Contact' },
 ];
 
