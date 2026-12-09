@@ -4,6 +4,7 @@ import antariksh from './assets/work/antariksh-marbles.webp';
 import shamdihatti from './assets/work/sham-di-hatti.webp';
 import muskaan from './assets/work/muskaan-dental.webp';
 import sanjeevani from './assets/work/sanjeevani-hospital.webp';
+import rameshwaram from './assets/work/rameshwaram-homestay.jpg';
 
 // Single source for business details and service list. Placeholders are tracked in TODO-CONTENT.md.
 export const site = {
@@ -103,6 +104,18 @@ export const work = [
     tint: 'butter',
   },
   {
+    slug: 'rameshwaram-homestay',
+    name: 'Rameshwaram Homestay',
+    url: 'https://buildish.in/rameshwaram-homestay/',
+    image: rameshwaram,
+    alt: 'Rameshwaram Homestay homepage: a warm-lit bedroom under the headline Come for Kashi. Stay with Family.',
+    summary: 'Website for a family homestay in Varanasi: rooms, guest videos and booking straight to WhatsApp.',
+    brief: 'A family-run homestay in Shivpur, Varanasi needed a site that feels like the welcome guests get at the door, and that turns a look around into a booked stay.',
+    did: 'Designed and built the site: a warm Kashi look with ghats and jaali artwork, the real rooms and kitchen, guest video reviews, a travel-desk section, FAQs, a map, and a booking form plus a phone dock that send the dates straight to WhatsApp.',
+    tags: ['CONCEPT', 'WEB', 'UI'],
+    tint: 'blush',
+  },
+  {
     slug: 'house-of-baisa',
     name: 'House of Baisa',
     url: 'https://www.houseofbaisa.com/',
@@ -150,7 +163,7 @@ export const work = [
     tags: ['SHOPIFY', 'UI'],
     tint: 'mint',
   },
-  // Concept builds: sample sites hosted at /sanjeevani-hospital/ and /muskaan-dental/ (public/), tagged CONCEPT in the work lists.
+  // Concept builds: sites hosted at /sanjeevani-hospital/, /muskaan-dental/ and /rameshwaram-homestay/ (public/), tagged CONCEPT in the work lists.
   {
     slug: 'muskaan-dental-studio',
     name: 'Muskaan Dental Studio',

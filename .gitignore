@@ -13,3 +13,6 @@ film/*.wav
 
 # Installed Claude skills (reinstallable from skills-lock.json)
 .claude/skills/
+
+# Graphify code map (local only)
+graphify-out/
