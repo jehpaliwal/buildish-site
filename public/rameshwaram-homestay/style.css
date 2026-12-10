@@ -88,15 +88,10 @@ p{color:var(--muted)}
 .about__copy p:not(.eyebrow){margin-bottom:34px;max-width:520px}
 
 /* Split */
-.split{display:grid;grid-template-columns:1fr 1fr;background:var(--cream)}
-.split__red{background:var(--red-d);color:var(--cream);text-align:center;padding:clamp(70px,8vw,120px) clamp(24px,5vw,80px)}
-.split__red h2{color:var(--cream);max-width:520px;margin:0 auto 40px}
-.split__red p:not(.eyebrow){color:rgba(245,239,230,.82);max-width:480px;margin:40px auto 0}
-.split__img{border-radius:var(--r);overflow:hidden;aspect-ratio:4/3;max-width:560px;margin:0 auto}
-.split__side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px;padding:clamp(48px,6vw,90px) clamp(24px,4vw,64px)}
-.split__note{background:var(--sand);border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
-.split__note svg{color:var(--red);font-size:20px}
-.split__note p{font:400 clamp(18px,1.7vw,23px)/1.3 var(--serif);color:var(--red)}
+.split__red{background:var(--red-d);color:var(--cream);text-align:center;display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:clamp(40px,6vw,96px);padding:clamp(70px,8vw,120px) max(clamp(24px,5vw,80px),calc((100% - 1200px) / 2))}
+.split__red h2{color:var(--cream);max-width:520px;margin:0 auto}
+.split__red p:not(.eyebrow){color:rgba(245,239,230,.82);max-width:480px;margin:32px auto 0}
+.split__img{border-radius:var(--r);overflow:hidden;aspect-ratio:4/3;width:100%;margin:0}
 
 /* Banner */
 .banner{position:relative;min-height:clamp(460px,72vh,720px);display:flex;align-items:flex-end;overflow:hidden;color:#fff}
@@ -219,7 +214,7 @@ p{color:var(--muted)}
 
 /* Tablet */
 @media (max-width:980px){
-  .about,.split,.faq,.contact{grid-template-columns:1fr}
+  .about,.split__red,.faq,.contact{grid-template-columns:1fr}
   .faq__side{position:static}
   .amen__grid{grid-template-columns:repeat(2,1fr)}
   .reels{grid-template-columns:repeat(2,1fr)}
@@ -254,10 +249,6 @@ p{color:var(--muted)}
 .about__img{position:relative;border-radius:var(--r);overflow:hidden}
 .about__img img{width:100%;height:auto}
 .split__img img{width:100%;height:100%;object-fit:cover}
-.split__grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;max-width:560px;align-items:start}
-.split__grid figure{border-radius:var(--r);overflow:hidden}
-.split__grid img{width:100%;height:auto}
-.split__note{grid-column:1/-1;flex-direction:row;padding:22px}
 .details__grid{columns:2;column-gap:24px}
 .details__grid .card{break-inside:avoid;margin-bottom:24px}
 .card figure{position:relative;border-radius:var(--r);overflow:hidden;margin-bottom:26px}
@@ -293,16 +284,14 @@ p{color:var(--muted)}
   .gal{columns:2;column-gap:10px}
   .gal figure{margin-bottom:10px}
   .gal .pill{left:10px;bottom:10px;font-size:9px;padding:7px 10px;letter-spacing:.12em}
-  .split__grid{gap:10px}
 }
 
 
 /* ===== Background line-art (drawn to echo the signboard sketch) so the cream areas aren't empty ===== */
-.about,.amen,.details,.faq,.contact,.split__side{position:relative;isolation:isolate}
-.about::before,.faq::before,.split__side::before{content:"";position:absolute;z-index:-1;pointer-events:none;background:url(assets/art/mandala.svg) center/contain no-repeat;opacity:.1}
+.about,.amen,.details,.faq,.contact{position:relative;isolation:isolate}
+.about::before,.faq::before{content:"";position:absolute;z-index:-1;pointer-events:none;background:url(assets/art/mandala.svg) center/contain no-repeat;opacity:.1}
 .about::before{width:min(640px,70vw);aspect-ratio:1;right:-16%;top:50%;transform:translateY(-50%)}
 .faq::before{width:min(560px,80vw);aspect-ratio:1;left:-18%;bottom:-6%}
-.split__side::before{width:80%;aspect-ratio:1;left:10%;top:50%;transform:translateY(-50%);opacity:.08}
 /* Full-bleed jaali pattern behind amenities and detail cards, fading at the edges */
 .amen::before,.details::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);pointer-events:none;background:url(assets/art/jaali.svg) center/64px 64px repeat;-webkit-mask:radial-gradient(ellipse 70% 60% at 50% 50%,#000 30%,transparent 80%);mask:radial-gradient(ellipse 70% 60% at 50% 50%,#000 30%,transparent 80%)}
 /* Ghat skyline along the bottom of contact and above the footer wordmark */
@@ -312,7 +301,7 @@ p{color:var(--muted)}
 .foot::before{bottom:clamp(60px,9vw,150px);opacity:.12}
 .contact .map,.contact .form{position:relative}
 /* Sun-orange accents echo the signboard sun */
-.pill svg,.split__note svg,.amen__grid li svg{color:var(--sun)}
+.pill svg,.amen__grid li svg{color:var(--sun)}
 .eyebrow::before,.eyebrow--center::after{background:var(--sun);opacity:1}
 @media (max-width:640px){.about::before{right:-40%;opacity:.07}.faq::before{display:none}}
 
