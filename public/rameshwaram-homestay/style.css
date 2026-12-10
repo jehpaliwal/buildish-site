@@ -205,7 +205,7 @@ p{color:var(--muted)}
 .foot__logo{font:400 24px/1 var(--serif);letter-spacing:.2em;text-transform:uppercase;color:var(--red)!important;margin-bottom:6px}
 .foot__brand p{max-width:280px}
 .foot__deva{font-size:18px;color:var(--red)!important}
-.foot__word{font:italic 400 clamp(64px,15.5vw,250px)/1 var(--serif);color:var(--red);text-align:center;letter-spacing:-.03em;margin:clamp(40px,6vw,80px) 0 clamp(16px,2vw,24px);white-space:nowrap}
+.foot__word{font:italic 400 clamp(36px,min(15.5vw,calc((100vw - 64px) / 6.2)),250px)/1 var(--serif);color:var(--red);text-align:center;letter-spacing:-.03em;margin:clamp(40px,6vw,80px) 0 clamp(16px,2vw,24px);white-space:nowrap}
 .foot__bar{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 0 calc(22px + env(safe-area-inset-bottom));border-top:1px solid rgba(163,85,46,.12);font-size:13px;color:var(--muted)}
 
 /* Mobile dock */
