@@ -5,6 +5,7 @@ import shamdihatti from './assets/work/sham-di-hatti.webp';
 import muskaan from './assets/work/muskaan-dental.webp';
 import sanjeevani from './assets/work/sanjeevani-hospital.webp';
 import rameshwaram from './assets/work/rameshwaram-homestay.jpg';
+import aaranya from './assets/work/studio-aaranya.jpg';
 
 // Single source for business details and service list. Placeholders are tracked in TODO-CONTENT.md.
 export const site = {
@@ -92,6 +93,18 @@ export const services = [
 
 export const work = [
   {
+    slug: 'studio-aaranya',
+    name: 'Studio Aaranya',
+    url: 'https://buildish.in/studio-aaranya/',
+    image: aaranya,
+    alt: 'Studio Aaranya concept homepage: a sandstone villa at dusk under the headline Homes that feel like they were always meant to be there.',
+    summary: 'Concept website for a luxury architecture and interiors studio in Indore: projects, honest pricing and a free-consultation form.',
+    brief: 'A sample build showing how an architecture studio can look as premium as its work online, and turn a scroll through the portfolio into a booked consultation.',
+    did: 'Designed and built the full site: full-screen project photography, a filterable portfolio with a page per project, a 3D render vs final photo slider, services with starting prices, a lead form that asks for budget, and WhatsApp on every page.',
+    tags: ['CONCEPT', 'WEB', 'UI'],
+    tint: 'butter',
+  },
+  {
     slug: 'sanjeevani-hospital',
     name: 'Sanjeevani Hospital',
     url: 'https://buildish.in/sanjeevani-hospital/',
@@ -163,7 +176,7 @@ export const work = [
     tags: ['SHOPIFY', 'UI'],
     tint: 'mint',
   },
-  // Concept builds: sites hosted at /sanjeevani-hospital/, /muskaan-dental/ and /rameshwaram-homestay/ (public/), tagged CONCEPT in the work lists.
+  // Concept builds: sites hosted at /studio-aaranya/, /sanjeevani-hospital/, /muskaan-dental/ and /rameshwaram-homestay/ (public/), tagged CONCEPT in the work lists.
   {
     slug: 'muskaan-dental-studio',
     name: 'Muskaan Dental Studio',
