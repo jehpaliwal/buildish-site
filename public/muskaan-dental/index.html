@@ -369,6 +369,54 @@ footer .logo{color:#fff;margin-bottom:12px}
   .to-top{display:grid;position:fixed;left:24px;bottom:24px;width:48px;height:48px;border-radius:50%;border:0;background:var(--teal);color:#fff;place-items:center;cursor:pointer;z-index:60;opacity:0;visibility:hidden;transition:.3s}
   .to-top.show{opacity:1;visibility:visible}
 }
+
+/* ===== phone: less text, more breathing room ===== */
+.hours-short{display:none}
+@media (max-width:639px){
+  section{padding:52px 0}
+  h2{font-size:1.75rem}
+  .head{margin-bottom:20px}
+  .head .lead,.swipe-hint,.marquee,.tool .note,.emg small,.hero-media .f1,.hero .sub,.ba-sec .lead{display:none}
+  .hero{padding:14px 0 28px}
+  .hero h1{font-size:2rem;margin:10px 0 0}
+  .hero-media{margin:16px 0;aspect-ratio:1/1}
+  .trust{font-size:.84rem}
+  .emg .wrap{padding:12px 0}
+  .tx{padding:18px}
+  .tx p{display:none}
+  .tx .meta{margin:10px 0 12px}
+  .tx .price{font-size:1.5rem}
+  .tool{padding:18px;border-radius:20px}
+  .tool h3{font-size:1.3rem;margin-bottom:12px}
+  .tour p,.doc p,.st p{display:none}
+  .tour div{padding:14px 16px}
+  .doc .body{padding:16px 18px 18px}
+  .doc .role{margin-bottom:10px;display:block}
+  .story p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .story div{padding:16px 18px}
+  .rev p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .g-head{margin-top:32px}
+  .steps4{gap:8px}
+  .st{padding:12px 14px;align-items:center}
+  .st::before{width:40px;height:40px;font-size:1.1rem}
+  .st{grid-template-columns:40px 1fr}
+  .book .wrap{display:flex;flex-direction:column}
+  .book .intro{display:contents}
+  .book .bk{order:1;margin-top:6px}
+  .book .hours-card,.book .contact{order:2}
+  .hours{display:none}
+  .hours-short{display:block;color:var(--muted);font-size:.95rem;margin-top:8px}
+  .hours-card{margin-top:20px;padding:16px 18px}
+  .pay-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .pay-card{grid-template-columns:1fr;gap:8px;padding:14px}
+  .pay-card p{display:none}
+  .pay-card h3{font-size:.95rem;line-height:1.3}
+  .faq .lead{display:none}
+  .cta{padding:26px 20px}
+  .cta p{display:none}
+  .foot>div:nth-child(2),.foot>div:nth-child(3){display:none}
+  footer{margin-top:52px;padding-top:36px}
+}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -660,7 +708,7 @@ footer .logo{color:#fff;margin-bottom:12px}
 <!-- BOOKING -->
 <section class="book" id="book">
   <div class="wrap">
-    <div class="reveal">
+    <div class="reveal intro">
       <span class="eyebrow">Book a visit</span>
       <h2 data-hi="60 सेकंड में <em>अपॉइंटमेंट</em>">Your appointment in <em>60 seconds</em></h2>
       <p class="lead">Pick a time, then confirm on WhatsApp. A real person replies within 15 minutes.</p>
@@ -675,6 +723,7 @@ footer .logo{color:#fff;margin-bottom:12px}
           <li data-d="6"><span>Saturday</span><span>10am–2pm, 5pm–8:30pm</span></li>
           <li data-d="0"><span>Sunday</span><span>10am–1pm (emergencies)</span></li>
         </ul>
+        <p class="hours-short">Mon–Sat 10am–2pm, 5pm–8:30pm<br>Sun 10am–1pm (emergencies)</p>
       </div>
       <div class="contact">
         <a href="tel:+919343353092"><span class="ic"><svg class="i"><use href="#i-phone"/></svg></span>+91 93433 53092</a>
@@ -1010,7 +1059,7 @@ const io = new IntersectionObserver(entries => entries.forEach(en => {
   const n = +en.target.dataset.count; if (!n || calm) return;
   const suf = en.target.dataset.suffix || "", from = n * .6; let t0;
   const run = t => { t0 ??= t; const p = Math.min((t - t0) / 1200, 1); en.target.textContent = Math.round(from + (n - from) * (1 - (1 - p) ** 3)).toLocaleString("en-IN") + suf; if (p < 1) requestAnimationFrame(run); };
-  requestAnimationFrame(run);
+  requestAnimationFrame(run); setTimeout(() => en.target.textContent = n.toLocaleString("en-IN") + suf, 1600);
 }), { threshold: .2 });
 $$(".reveal,[data-count]").forEach(el => io.observe(el));
 
