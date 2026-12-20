@@ -195,7 +195,7 @@ select:focus,input:focus{border-color:var(--teal);outline:none}
 /* before after */
 .ba-sec{background:var(--teal-d);color:#fff}
 .ba-sec .eyebrow{color:#9fe3d4}.ba-sec .lead{color:#c5e2dc}
-.ba-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:4px 0 16px}
+.ba-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:24px 0 18px}
 .ba-tabs button{min-height:48px;flex:none;padding:8px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer;font-weight:600}
 .ba-tabs button[aria-pressed="true"]{background:#fff;color:var(--teal-d)}
 .ba{position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:1/1;user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:ew-resize;background:#0b3533;--p:50%}
@@ -375,7 +375,10 @@ footer .logo{color:#fff;margin-bottom:12px}
 @media (max-width:639px){
   section{padding:52px 0}
   h2{font-size:1.75rem}
-  .head{margin-bottom:20px}
+  .head{margin-bottom:24px}
+  h2+.btn,.faq .lead+.btn{margin-top:20px}
+  .cta .ctas{grid-template-columns:1fr}
+  .cta h2{margin-bottom:4px}
   .head .lead,.swipe-hint,.marquee,.tool .note,.emg small,.hero-media .f1,.hero .sub,.ba-sec .lead{display:none}
   .hero{padding:14px 0 28px}
   .hero h1{font-size:2rem;margin:10px 0 0}
