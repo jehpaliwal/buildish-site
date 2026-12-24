@@ -20,10 +20,10 @@ type Tile =
 const P = (slug: string, n: 1 | 2): Tile => ({ kind: 'project', slug, img: shot(slug, n) });
 // Columns 3 and 4 hide on phones, so column 1 carries every project.
 const columns: Tile[][] = [
-  [P('studio-aaranya', 1), P('sanjeevani-hospital', 1), P('rameshwaram-homestay', 1), P('house-of-baisa', 1), { kind: 'word', text: 'Websites', tone: 'blush' }, P('nathlibai', 1), P('muskaan-dental-studio', 1), { kind: 'spark', tone: 'lime' }, P('antariksh-marbles', 1), { kind: 'cta' }, P('sham-di-hatti', 1)],
-  [P('house-of-baisa', 2), P('studio-aaranya', 2), P('sanjeevani-hospital', 2), { kind: 'word', text: 'Shopify', tone: 'ink' }, P('sham-di-hatti', 2), { kind: 'spark', tone: 'ink' }, P('nathlibai', 2), { kind: 'word', text: 'Less boring', tone: 'sky' }, P('muskaan-dental-studio', 2)],
-  [P('antariksh-marbles', 2), { kind: 'word', text: 'Made in India', tone: 'butter' }, P('rameshwaram-homestay', 2), P('muskaan-dental-studio', 1), P('house-of-baisa', 2), { kind: 'spark', tone: 'lime' }, P('sanjeevani-hospital', 1), { kind: 'word', text: 'Ka-ching!', tone: 'butter' }],
-  [P('nathlibai', 2), { kind: 'word', text: 'Built to rank', tone: 'sky' }, P('sanjeevani-hospital', 2), { kind: 'spark', tone: 'ink' }, P('sham-di-hatti', 2), { kind: 'word', text: 'Sells, too', tone: 'blush' }, P('rameshwaram-homestay', 1), P('house-of-baisa', 1)],
+  [P('dream-direction', 1), P('hakimi-dental', 1), P('studio-aaranya', 1), P('sanjeevani-hospital', 1), P('rameshwaram-homestay', 1), P('house-of-baisa', 1), { kind: 'word', text: 'Websites', tone: 'blush' }, P('nathlibai', 1), P('muskaan-dental-studio', 1), { kind: 'spark', tone: 'lime' }, P('antariksh-marbles', 1), { kind: 'cta' }, P('sham-di-hatti', 1)],
+  [P('house-of-baisa', 2), P('dream-direction', 2), P('studio-aaranya', 2), P('hakimi-dental', 2), P('sanjeevani-hospital', 2), { kind: 'word', text: 'Shopify', tone: 'ink' }, P('sham-di-hatti', 2), { kind: 'spark', tone: 'ink' }, P('nathlibai', 2), { kind: 'word', text: 'Less boring', tone: 'sky' }, P('muskaan-dental-studio', 2)],
+  [P('hakimi-dental', 2), P('antariksh-marbles', 2), { kind: 'word', text: 'Made in India', tone: 'butter' }, P('rameshwaram-homestay', 2), P('muskaan-dental-studio', 1), P('house-of-baisa', 2), { kind: 'spark', tone: 'lime' }, P('sanjeevani-hospital', 1), { kind: 'word', text: 'Ka-ching!', tone: 'butter' }],
+  [P('nathlibai', 2), { kind: 'word', text: 'Built to rank', tone: 'sky' }, P('sanjeevani-hospital', 2), { kind: 'spark', tone: 'ink' }, P('sham-di-hatti', 2), P('dream-direction', 1), { kind: 'word', text: 'Sells, too', tone: 'blush' }, P('rameshwaram-homestay', 1), P('house-of-baisa', 1)],
 ];
 // Same speed family as a pinned-up wall: all move together, each a touch faster than the last.
 const speeds = [1, 1.12, 1.24, 1.47];

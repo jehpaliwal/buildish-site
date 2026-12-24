@@ -6,6 +6,8 @@ import muskaan from './assets/work/muskaan-dental.webp';
 import sanjeevani from './assets/work/sanjeevani-hospital.webp';
 import rameshwaram from './assets/work/rameshwaram-homestay.jpg';
 import aaranya from './assets/work/studio-aaranya.jpg';
+import dream from './assets/work/dream-direction.jpg';
+import hakimi from './assets/work/hakimi-dental.jpg';
 
 // Single source for business details and service list. Placeholders are tracked in TODO-CONTENT.md.
 export const site = {
@@ -93,6 +95,30 @@ export const services = [
 
 export const work = [
   {
+    slug: 'dream-direction',
+    name: 'Dream Direction',
+    url: 'https://buildish.in/dream-direction/',
+    image: dream,
+    alt: 'Dream Direction concept homepage: a modern family home lit up at dusk beside the headline We Design Homes Families Are Proud Of',
+    summary: 'Concept website for a house design firm in Dhamnod: watch one plot go from chalk lines to a finished home.',
+    brief: 'A sample build showing how a small-town architecture firm can look as good as a big-city studio, and turn a plot owner on WhatsApp into an enquiry.',
+    did: 'Designed and built the full page: an opening where the drawing turns into the finished house, a scroll story from chalk lines to handover, a plot-size picker that redraws the floor plan, a 3D vs finished home slider, and an enquiry form that opens WhatsApp with the details filled in.',
+    tags: ['CONCEPT', 'WEB', 'UI'],
+    tint: 'blush',
+  },
+  {
+    slug: 'hakimi-dental',
+    name: 'Hakimi Dental',
+    url: 'https://buildish.in/hakimi-dental/',
+    image: hakimi,
+    alt: 'Hakimi Dental concept homepage: a smiling young woman beside the headline Gentle, Trusted Dental Care in Dhamnod',
+    summary: 'Concept website for a family dental clinic in Dhamnod: clear treatments, open hours and booking on WhatsApp.',
+    brief: 'A sample build showing how a family dental clinic can calm a nervous patient, explain each treatment simply and make booking take one tap.',
+    did: 'Designed and built the full page: an opening film that turns tooth pain into a smile, animated pictures for each treatment, clinic timings, answers to common questions, and call and WhatsApp buttons always within thumb reach.',
+    tags: ['CONCEPT', 'WEB', 'UI'],
+    tint: 'mint',
+  },
+  {
     slug: 'studio-aaranya',
     name: 'Studio Aaranya',
     url: 'https://buildish.in/studio-aaranya/',
@@ -176,7 +202,7 @@ export const work = [
     tags: ['SHOPIFY', 'UI'],
     tint: 'mint',
   },
-  // Concept builds: sites hosted at /studio-aaranya/, /sanjeevani-hospital/, /muskaan-dental/ and /rameshwaram-homestay/ (public/), tagged CONCEPT in the work lists.
+  // Concept builds: sites hosted at /studio-aaranya/, /sanjeevani-hospital/, /muskaan-dental/, /rameshwaram-homestay/, /dream-direction/ and /hakimi-dental/ (public/), tagged CONCEPT in the work lists.
   {
     slug: 'muskaan-dental-studio',
     name: 'Muskaan Dental Studio',

@@ -27,6 +27,8 @@ Sanjeevani Hospital and Muskaan Dental Studio are sample builds, live at buildis
 - [ ] If you edit a demo, edit the original in `Documents/dental website/`, then run `python scripts/sync-demos.py` (it re-copies and adds noindex)
 - [ ] Their claims (NABH, bed counts, years, reviews) are fictional: say they're samples when you share the links
 
+- [ ] Dream Direction and Hakimi Dental are real businesses that have not signed yet: get their OK for the listing, and drop the CONCEPT tag if they become clients
+
 ## Home (`src/pages/index.astro`)
 - [ ] SEO + AI search cards show build.ish winning "best website agency" searches. That's an illustration, not a real result; swap for real screenshots once build.ish actually ranks or gets cited
 - [ ] Service card videos: short screen recordings for SEO, AI search, ads and automation (only Websites has a real recording: House of Baisa)

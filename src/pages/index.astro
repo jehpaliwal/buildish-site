@@ -440,7 +440,7 @@ const roadD = `M 500 0 C 500 60, 440 100, ${P[0][0]} ${P[0][1]}
           </a>
         </li>
       </ul>
-      <div class="work-count t-label" aria-hidden="true"><span data-work-count>01</span> / 0{work.length + 1}</div>
+      <div class="work-count t-label" aria-hidden="true"><span data-work-count>01</span> / {String(work.length + 1).padStart(2, '0')}</div>
     </div>
   </section>
 
