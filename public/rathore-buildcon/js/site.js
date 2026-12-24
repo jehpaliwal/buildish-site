@@ -139,6 +139,8 @@ const small = k => k === 'p' && innerWidth * devicePixelRatio <= 720 ? '-s' : ''
 const box = (el, of) => { const a = el.getBoundingClientRect(), b = of.getBoundingClientRect(); return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height }; };
 const put = (c, im, r) => c.drawImage(im, r.x, r.y, r.w, r.h);
 
+const vars = new WeakMap(), setVar = (el, k, v) => { if (vars.get(el) !== v) { vars.set(el, v); el.style.setProperty(k, v); } };   // rewriting the same value would restyle everything inside, on every frame
+
 /* letters climb out from behind the haveli */
 const rise = (h, lines, g, o = {}) => {
   const p = box(h, h.parentElement), low = tall.matches ? .8 : .905; h.style.clipPath = `inset(-60vh -100vw ${p.y + p.h - g.y - g.h * low}px -100vw)`;
@@ -151,7 +153,7 @@ const rise = (h, lines, g, o = {}) => {
   const h1 = $('h1'), lines = letters(h1), foot = $('.foot', top), spot = $('.spot', top), capBox = $('.caps', top), state = $('.state', top), say = words($('h2', state)), video = $('video', top);
   const caps = $$('p', capBox).map(p => [p, ...p.dataset.at.split(',').map(Number)]);
   const DOOR = [[0, .73], [6, .68], [12, .6], [19, .54], [27, .51], [34, .5]];   // where the door stands in the wide film, frame by frame
-  let film, kind, W, HL, HS, g, q, cur = 0, drawn = '', stillImg, cutImg, court, opened = false, said = -1;
+  let film, kind, W, HL, HS, g, q, cur = 0, drawn = '', stillImg, cutImg, court, opened = false, said = -1, was = 0, idle = 0;
 
   const size = () => {
     const k = tall.matches ? 'p' : 'w', w = pin.clientWidth, h = pin.clientHeight; if (w === W && h === HL && k === kind) return;
@@ -161,7 +163,7 @@ const rise = (h, lines, g, o = {}) => {
   };
 
   const draw = (x, dy) => {
-    const P = kind === 'p', fr = film.near(x), a = 1 - span(x, .15, 1.8); let r;
+    const P = kind === 'p', at = Math.floor(x), fr = film.at(at) || film.near(x), mix = fr === film.at(at) ? x - at : 0, nx = mix > .02 && film.at(at + 1), a = 1 - span(x, .15, 1.8), melt = (c, r) => { if (nx) { c.globalAlpha = mix; put(c, nx.f, r); c.globalAlpha = 1; } }; let r;
     if (P) {   // the tall picture first, then the film grows until it fills the screen
       const s = Math.max(W / 9, HL / 16), k = ease(span(x, 0, 18)); r = { x: lerp(g.x, (W - 9 * s) / 2, k), y: lerp(g.y + g.h * .17273 + dy, (HL - 16 * s) * (1 - ease(span(x, 72, 96))), k), w: lerp(g.w, 9 * s, k), h: lerp(g.h * .82727, 16 * s, k) };
     } else {
@@ -172,7 +174,7 @@ const rise = (h, lines, g, o = {}) => {
     let m = full;
     if (!fr) { const z = 1 + 1.7 * ease(span(x, 0, 60)), ox = full.x + full.w * (P ? .535 : .741), oy = full.y + full.h * .86; m = { x: ox - (ox - full.x) * z, y: oy - (oy - full.y) * z, w: full.w * z, h: full.h * z }; }   // film not here yet: move towards the door on the still picture
     b.setTransform(q, 0, 0, q, 0, 0); f.setTransform(q, 0, 0, q, 0, 0); f.clearRect(0, 0, W, HL); b.globalAlpha = 1;
-    if (fr) put(b, fr.f, r); else if (stillImg.b) put(b, stillImg.b, m);
+    if (fr) { put(b, fr.f, r); melt(b, r); } else if (stillImg.b) put(b, stillImg.b, m);
     if (fr && P && r.y > -r.h * .2) {   // more sky above the film
       const e = r.y + r.h * .2, s = b.createLinearGradient(0, Math.min(full.y, 0), 0, e), at = clamp((r.y - Math.min(full.y, 0)) / (e - Math.min(full.y, 0))); s.addColorStop(0, '#103f88'); s.addColorStop(at, '#164c99'); s.addColorStop(1, 'rgba(26,82,160,0)');
       b.globalAlpha = 1 - ease(span(x, 12, 18)); b.fillStyle = s; b.fillRect(0, 0, W, e); b.globalAlpha = 1;
@@ -180,20 +182,20 @@ const rise = (h, lines, g, o = {}) => {
     if (fr && a > 0 && stillImg.b) { b.globalAlpha = a; put(b, stillImg.b, near); b.globalAlpha = 1; }
     const low = m.y + m.h, s0 = stillImg.b; if (P && low < HL && s0) b.drawImage(s0, 0, s0.height - 2, s0.width, 2, m.x, low - 1, m.w, HL - low + 1);   // the ground runs on below the picture while the address bar slides away
     const c = P ? [.4, .44] : [.15, .8194], cr = { x: m.x, y: m.y + m.h * c[0], w: m.w, h: m.h * c[1] };
-    if (fr?.m) { put(f, fr.m, r); f.globalCompositeOperation = 'source-in'; put(f, fr.f, r); f.globalCompositeOperation = 'source-over'; if (a > 0 && cutImg.b) { f.globalAlpha = a; put(f, cutImg.b, cr); f.globalAlpha = 1; } }
+    if (fr?.m) { put(f, fr.m, r); f.globalCompositeOperation = 'source-in'; put(f, fr.f, r); f.globalCompositeOperation = 'source-atop'; melt(f, r); f.globalCompositeOperation = 'source-over'; if (a > 0 && cutImg.b) { f.globalAlpha = a; put(f, cutImg.b, cr); f.globalAlpha = 1; } }
     else if (!fr && cutImg.b && x < 40) put(f, cutImg.b, cr);
     if (x > 60 && !court) court = pic(`img/court-${kind}.webp`);
     const e = span(x, 97.9, 98.9); if (e > 0 && court?.b) { b.globalAlpha = e; put(b, court.b, r); b.globalAlpha = 1; }
   };
 
   part(top, (r, dt) => {
-    size(); if (opened) film.load(); const len = r.height - 2 * HL - vh * (kind === 'p' ? .15 : .5), to = opened ? span(-r.top, 0, len) : 0; cur = follow(cur, to, dt); const x = cur * 99, dy = Math.min(Math.max(0, -r.top), HL - HS); film.seek(x);
+    size(); if (opened) film.load(); const len = r.height - 2 * HL - vh * (kind === 'p' ? .15 : .5), goal = opened ? span(-r.top, 0, len) : 0; idle = goal === was ? idle + dt : 0; was = goal; cur = follow(cur, idle > .15 ? Math.round(goal * 99) / 99 : goal, dt, fine ? 11 : 8); const x = cur * 99, dy = Math.min(Math.max(0, -r.top), HL - HS); film.seek(x);
     const on = x > .15, key = `${x.toFixed(2)}|${on ? dy | 0 : 0}`; if (key === drawn && !film.fresh) return; drawn = key; film.fresh = false;
     back.style.visibility = front.style.visibility = on ? 'visible' : 'hidden'; still.style.visibility = cut.style.visibility = on ? 'hidden' : 'visible'; if (on) draw(x, dy);
     const E = kind === 'p' ? 29 : 34, o = 1 - span(x, .3, 5), hide = (el, v) => { el.style.opacity = v; el.style.visibility = v ? 'visible' : 'hidden'; };
     if (opened) { hide(h1, 1 - span(x, E - 8, E)); h1.style.transform = on ? `translate3d(${kind === 'p' ? 0 : -x * .03}vw,${-x * .12}vh,0)` : ''; hide(foot, o); hide(spot, o); }
     let dim = 0; for (const [p, i, j] of caps) { const v = Math.min(span(x, i, i + 4), 1 - span(x, j - 4, j)); p.style.opacity = v; p.style.transform = `translate3d(0,${(1 - span(x, i, i + 5)) * 26}px,0)`; if (getComputedStyle(p).display !== 'none') dim = Math.max(dim, v); }
-    if (kind === 'w') dim = Math.max(dim, span(x, 86, 93)); capBox.style.setProperty('--dim', dim.toFixed(3));
+    if (kind === 'w') dim = Math.max(dim, span(x, 86, 93)); setVar(capBox, '--dim', dim.toFixed(3));
     const k = Math.ceil(span(x, 89, 98) * say.length); if (k !== said) { said = k; state.classList.toggle('on', k > 0); say.forEach((w, i) => w.classList.toggle('on', i < k)); }
     bar.classList.toggle('off', x < 6);
   }, () => { film.rest(); fill(4); bar.classList.remove('off'); });
@@ -218,10 +220,10 @@ const rise = (h, lines, g, o = {}) => {
     video.classList.add('go'); video.onended = () => open();
     gsap.delayedCall(.75, () => {   // the name leaves the sky and becomes the logo
       if (opened) return; const to = $$('.logo b span', head), from = $$('.brand span'), fs = e => parseFloat(getComputedStyle(e).fontSize);
-      from.forEach((s, i) => { const a = s.getBoundingClientRect(), z = to[i].getBoundingClientRect(), n = fs(to[i]); gsap.to(s, { x: z.left - a.left, y: z.top - a.top + .21 * n, scale: n / fs(s), duration: 1.15, delay: i * .07, ease: 'power3.inOut', onComplete: () => i && R.classList.add('landed') }); });
+      from.forEach((s, i) => { const a = s.getBoundingClientRect(), z = to[i].getBoundingClientRect(), n = fs(to[i]); gsap.to(s, { x: z.left - a.left, y: z.top - a.top + (z.height - a.height / fs(s) * n) / 2, scale: n / fs(s), duration: 1.15, delay: i * .07, ease: 'power3.inOut', onComplete: () => i && R.classList.add('landed') }); });
     });
   };
-  D.fonts.load('300 80px Imbue').then(start, start);
+  D.fonts.load('80px Show').then(start, start);
 
   $('.door').onclick = () => {   // tap the door and the page walks in by itself
     const o = { v: scrollY }, t = gsap.to(o, { v: top.offsetTop + top.offsetHeight - 2 * HL - vh * .1, duration: 9, ease: 'sine.inOut', onUpdate: () => lenis ? lenis.scrollTo(o.v, { immediate: true, force: true }) : scrollTo(0, o.v) });
@@ -265,7 +267,7 @@ const rise = (h, lines, g, o = {}) => {
 /* ---------- 4. projects: each name climbs up behind its haveli ---------- */
 {
   const sec = $('#projects'), sc = $$('.scene'), intro = $('.pi', sec);
-  part(sec, r => { const h = sc[0].offsetHeight, step = h + parseFloat(getComputedStyle(sc[0]).marginBottom); sc.forEach((s, i) => s.style.setProperty('--e', ease(span(vh - (r.top + intro.offsetHeight + i * step), vh * .4, vh * 1.12)).toFixed(4))); });
+  part(sec, r => { const h = sc[0].offsetHeight, step = h + parseFloat(getComputedStyle(sc[0]).marginBottom); sc.forEach((s, i) => setVar(s, '--e', ease(span(vh - (r.top + intro.offsetHeight + i * step), vh * .4, vh * 1.12)).toFixed(4))); });
 }
 
 /* ---------- 5. the slider shows itself once ---------- */
@@ -338,7 +340,7 @@ vec4 N=texture2D(n,z)*i,P=mix(texture2D(p,z)*i,N,on(h,t));vec3 x=texture2D(a,u).
     const w = li.map(l => { const i = $('img', l); return h * i.getAttribute('width') / i.getAttribute('height'); }), gap = h * (wide ? .62 : .2), sum = w.reduce((a, b) => a + b, 0) + gap * li.length, rad = sum / 6.2832; let c = 0;
     li.forEach((l, i) => { ang[i] = (c + w[i] / 2) / sum * 360; c += w[i] + gap; l.style.transform = `translate(-50%,-50%) rotateY(${ang[i]}deg) translateZ(${rad}px)`; });
   };
-  part(sec, (r, dt) => { lay(); if (r.bottom < 0 || r.top > vh) return; if (goal !== null) spin += (goal - spin) * Math.min(1, dt * 5); else { if (x0 === null) { spin += (v - 13) * dt; v *= Math.exp(-2.2 * dt); } } ul.style.transform = `rotateX(${tilt}deg) rotateY(${spin}deg)`; li.forEach((l, i) => l.style.setProperty('--o', (.68 + .4 * Math.cos((ang[i] + spin) * .0174533)).toFixed(2))); });
+  part(sec, (r, dt) => { lay(); if (r.bottom < 0 || r.top > vh) return; if (goal !== null) spin += (goal - spin) * Math.min(1, dt * 5); else { if (x0 === null) { spin += (v - 13) * dt; v *= Math.exp(-2.2 * dt); } } ul.style.transform = `rotateX(${tilt}deg) rotateY(${spin}deg)`; li.forEach((l, i) => setVar(l, '--o', (.68 + .4 * Math.cos((ang[i] + spin) * .0174533)).toFixed(2))); });
   ring.addEventListener('pointerdown', e => { x0 = e.clientX; moved = 0; goal = null; });
   addEventListener('pointermove', e => { if (x0 === null) return; const d = e.clientX - x0; x0 = e.clientX; moved += Math.abs(d); spin += d * .28; v = clamp(d * 16, -260, 260); });
   for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => x0 = null);
@@ -378,5 +380,5 @@ vec4 N=texture2D(n,z)*i,P=mix(texture2D(p,z)*i,N,on(h,t));vec3 x=texture2D(a,u).
 }
 
 /* smooth wheel scrolling on computers; phones keep their own */
-if (fine) { const s = D.createElement('script'); s.src = 'js/lenis.min.js'; s.onload = () => lenis = new Lenis({ lerp: .11 }); D.body.append(s); }
+if (fine) { const s = D.createElement('script'); s.src = 'js/lenis.min.js'; s.onload = () => lenis = new Lenis({ lerp: .075 }); D.body.append(s); }
 })();
