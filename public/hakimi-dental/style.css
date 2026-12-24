@@ -38,11 +38,12 @@ p{text-wrap:pretty}
 @media(max-width:999px){#menu{position:absolute;inset:100% 0 auto;background:#fff;flex-direction:column;gap:0;padding:8px var(--gut) 20px;box-shadow:0 30px 40px -20px #0a565540;visibility:hidden;opacity:0;transform:translateY(-10px);transition:.25s var(--out)}
 .open #menu{visibility:visible;opacity:1;transform:none}#menu a{font:700 24px/1 Jakarta,sans-serif;padding:17px 0;border-bottom:1px solid var(--line);border-radius:0}}
 
+.film .anim{position:absolute;inset:0}
 /* hero: the film sits on its own backdrop colour, so it has no visible frame */
 .hero{position:relative;background:var(--film);overflow:hidden}
 .hero h1{position:relative;z-index:2;padding:22px var(--gut) 0;font-size:clamp(35px,10.3vw,60px)}
 .film{position:relative;margin-top:-43vw}
-.film video{width:100%;height:auto;-webkit-mask:linear-gradient(transparent,#000 26%);mask:linear-gradient(transparent,#000 26%)}
+.film video,.film .anim{width:100%;height:auto;-webkit-mask:linear-gradient(transparent,#000 26%);mask:linear-gradient(transparent,#000 26%)}
 .say{position:absolute;right:var(--gut);bottom:27%;display:grid;border:0;background:#fff;color:var(--deep);border-radius:18px 18px 4px 18px;padding:11px 16px;font:700 16px/1.2 Jakarta,sans-serif;box-shadow:0 14px 30px -12px #0a565577;cursor:pointer}
 .say{min-height:44px;align-items:center}.say span{grid-area:1/1;opacity:0;transform:translateY(8px);transition:opacity .12s;text-align:center}.say .on{opacity:1;transform:none;transition:.45s var(--out) .12s}
 .sheet{position:relative;z-index:2;background:#fff;border-radius:28px 28px 0 0;margin-top:-34vw;padding:26px var(--gut) 34px}
@@ -144,7 +145,7 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
  :root{--gut:28px}
  .hero{display:grid;grid-template:1fr auto auto 1fr/minmax(0,1fr) minmax(0,1fr);max-height:900px;height:calc(100svh - 108px);min-height:510px;padding-left:max(var(--gut),calc((100vw - 1240px)/2 + var(--gut)))}
  .hero h1{grid-area:2/1;padding:0;font-size:clamp(36px,5.2vw,78px)}
- .film{grid-area:1/2/5/3;margin:0;min-height:0}.film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 48%;-webkit-mask:linear-gradient(90deg,transparent,#000 24%);mask:linear-gradient(90deg,transparent,#000 24%)}
+ .film{grid-area:1/2/5/3;margin:0;min-height:0}.film video,.film .anim{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 48%;-webkit-mask:linear-gradient(90deg,transparent,#000 24%);mask:linear-gradient(90deg,transparent,#000 24%)}
  .say{right:auto;left:8%;bottom:12%;font-size:18px;padding:14px 20px}
  .sheet{grid-area:3/1;background:none;margin:0;padding:18px 0 0;border-radius:0}.sheet p{color:#33424c;max-width:29em}.sheet .btn{flex:none}.chips li{background:#ffffffb8}
  .trust .wrap{grid-template-columns:repeat(4,1fr)}.trust .wrap>div{padding:26px 16px 26px 0!important}.trust .wrap>div+div{padding-left:22px!important;border-left:1px solid #ffffff2e;border-top:0!important}
