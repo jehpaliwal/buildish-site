@@ -64,9 +64,20 @@ const words = el => {
   return $$('.c, img', el);
 };
 
+/* pictures come right behind the first frames of the walk-in film, the nearest ones ahead first, so a quick scroll on a phone connection does not meet empty frames */
+let left, lanes = 0;
+const fill = most => {   // most = how many at once
+  left = left || $$('main img').filter(i => i.loading === 'lazy' && i.getClientRects().length);
+  const next = () => {
+    if (!left.length) return; const [i] = left.splice(Math.max(0, left.findIndex(i => i.getBoundingClientRect().bottom > 0)), 1); if (i.complete && i.naturalWidth) return next();
+    for (const e of ['load', 'error']) i.addEventListener(e, next, { once: true }); i.loading = 'eager';
+  };
+  while (lanes < most) { lanes++; next(); }
+};
+
 /* ---------- film player: frames arrive in one file, coarse ones first, and only the ones near the current spot stay decoded ---------- */
 const reel = (url, n, max) => {
-  const raw = [], bmp = new Map(), busy = new Set(); let want = 0, dir = 1, began = false, awake = true;
+  const raw = [], bmp = new Map(), busy = new Set(); let want = 0, dir = 1, began = false, awake = true, rd;
   const next = () => {
     for (let d = 0; d < 9; d++) for (const i of d ? [want + d * dir, want - d * dir] : [want]) if ((d < 4 || (i - want) * dir > 0) && raw[i] && !bmp.has(i) && !busy.has(i)) return i;
     for (let i = Math.max(0, Math.ceil((want - 32) / 8) * 8); i < Math.min(n, want + 40); i += 8) if (raw[i] && !bmp.has(i) && !busy.has(i)) return i;
@@ -87,7 +98,7 @@ const reel = (url, n, max) => {
     async load() {
       if (began) return; began = true;
       try {
-        const rd = (await fetch(url)).body.getReader(); let got = new Uint8Array(0), all, list, len = 0, off = 0, k = 0;
+        rd = (await fetch(url, { priority: 'low' })).body.getReader(); let got = new Uint8Array(0), all, list, len = 0, off = 0, k = 0;
         for (;;) {
           const { done, value } = await rd.read(); if (done) break;
           if (all) { all.set(value, len); len += value.length; } else {
@@ -100,14 +111,15 @@ const reel = (url, n, max) => {
             const [i, a, b] = list[k++], cut = (s, l) => new Blob([all.subarray(s, s + l)], { type: 'image/webp' });
             raw[i] = [cut(off, a), b ? cut(off + a, b) : null]; off += a + b;
           }
-          pump();
+          if (k > n / 8) fill(k < n / 4 ? 1 : 4); pump();
         }
-      } catch { began = false; }   // connection dropped: the still picture stays, and the next visit to the section tries again
+        if (!list || k < list.length) began = false;   // stopped halfway: it starts again on the next visit
+      } catch { began = false; fill(4); }   // connection dropped: the still picture stays, and the next visit to the section tries again
     },
     seek(x) { const i = clamp(Math.round(x), 0, n - 1); if (i !== want) { dir = i > want ? 1 : -1; want = i; } awake = true; pump(); },
     near(x) { const c = Math.round(x); for (let d = 0; d < n; d++) { if (bmp.has(c + d)) return bmp.get(c + d); if (bmp.has(c - d)) return bmp.get(c - d); } return null; },
     at: i => bmp.get(i),
-    rest() { awake = false; for (const i of [...bmp.keys()]) drop(i); }
+    rest() { awake = false; rd?.cancel().catch(() => 0); for (const i of [...bmp.keys()]) drop(i); }
   };
   return me;
 };
@@ -175,7 +187,7 @@ const rise = (h, lines, g, o = {}) => {
   };
 
   part(top, (r, dt) => {
-    size(); const len = r.height - 2 * HL - vh * (kind === 'p' ? .15 : .5), to = opened ? span(-r.top, 0, len) : 0; cur = follow(cur, to, dt); const x = cur * 99, dy = Math.min(Math.max(0, -r.top), HL - HS); film.seek(x);
+    size(); if (opened) film.load(); const len = r.height - 2 * HL - vh * (kind === 'p' ? .15 : .5), to = opened ? span(-r.top, 0, len) : 0; cur = follow(cur, to, dt); const x = cur * 99, dy = Math.min(Math.max(0, -r.top), HL - HS); film.seek(x);
     const on = x > .15, key = `${x.toFixed(2)}|${on ? dy | 0 : 0}`; if (key === drawn && !film.fresh) return; drawn = key; film.fresh = false;
     back.style.visibility = front.style.visibility = on ? 'visible' : 'hidden'; still.style.visibility = cut.style.visibility = on ? 'hidden' : 'visible'; if (on) draw(x, dy);
     const E = kind === 'p' ? 29 : 34, o = 1 - span(x, .3, 5), hide = (el, v) => { el.style.opacity = v; el.style.visibility = v ? 'visible' : 'hidden'; };
@@ -184,7 +196,7 @@ const rise = (h, lines, g, o = {}) => {
     if (kind === 'w') dim = Math.max(dim, span(x, 86, 93)); capBox.style.setProperty('--dim', dim.toFixed(3));
     const k = Math.ceil(span(x, 89, 98) * say.length); if (k !== said) { said = k; state.classList.toggle('on', k > 0); say.forEach((w, i) => w.classList.toggle('on', i < k)); }
     bar.classList.toggle('off', x < 6);
-  }, () => { film.rest(); bar.classList.remove('off'); });
+  }, () => { film.rest(); fill(4); bar.classList.remove('off'); });
 
   /* opening */
   const open = still => {   // still = no show, just the finished haveli
