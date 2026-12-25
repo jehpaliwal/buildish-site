@@ -28,7 +28,21 @@ if (location.hash.length > 1) addEventListener('load', () => D.fonts.ready.then(
 const chrome = y => head.classList.toggle('solid', y > 30);
 /* the bottom bar steps aside while the same buttons are on screen */
 const cover = {}, step = (k, on) => { if (cover[k] === on) return; cover[k] = on; bar.classList.toggle('off', Object.values(cover).includes(true)); };
-{ const io = new IntersectionObserver(l => l.forEach(e => step(e.target.id || e.target.className || 'footer', e.isIntersecting)), { rootMargin: '0px 0px -40px 0px' }); for (const q of [...(fx ? [] : ['.hero .cta']), '#faq', '#contact', 'footer']) io.observe($(q)); }
+{ const io = new IntersectionObserver(l => l.forEach(e => step(e.target.id || e.target.className || 'footer', e.isIntersecting)), { rootMargin: '0px 0px -40px 0px' }); for (const q of ['.hero .cta', '#faq', '#contact', 'footer']) io.observe($(q)); }
+
+/* opening: tap a time of day, swipe, or let the day pass by itself (section 1 below runs the clock) */
+const show = { i: 0, t: 0, held: !fx, go() {} };
+{
+  const top = $('#top'), act = $$('.act', top), tab = $$('.day [aria-pressed]', top), hold = $('.hold', top), sky = ['#d56f9d', '#123f8f', '#dc8442', '#101f74'], theme = $('meta[name=theme-color]'); let turn = 0, x0 = null;
+  const get = n => { act[n].hidden = false; const im = $('img', act[n]); im.loading = 'eager'; return im.decode().catch(() => 0); };   // a haveli rises only once its picture is ready
+  const paint = n => { show.i = n; show.t = 0; top.dataset.sky = n; R.classList.toggle('lite', !(n % 2)); theme.content = sky[n]; act.forEach((a, k) => a.classList.toggle('on', k === n)); tab.forEach((b, k) => b.setAttribute('aria-pressed', k === n)); };
+  show.go = async n => { n = (n + 4) % 4; const my = ++turn; await get(n); if (my !== turn || n === show.i) return; act[n].offsetWidth; paint(n); if (fx) get((n + 1) % 4); };
+  paint(0); if (fx) addEventListener('load', () => get(1));
+  tab.forEach((b, n) => b.onclick = () => show.go(n));
+  hold.onclick = () => { show.held = !show.held; hold.classList.toggle('off', show.held); hold.setAttribute('aria-label', show.held ? 'Slides chalayein' : 'Slides rokein'); };
+  top.addEventListener('pointerdown', e => x0 = e.pointerType === 'mouse' ? null : e.clientX); top.addEventListener('pointercancel', () => x0 = null);
+  top.addEventListener('pointerup', e => { const d = x0 === null ? 0 : e.clientX - x0; x0 = null; if (Math.abs(d) > 45) show.go(show.i - Math.sign(d)); });
+}
 
 /* design and site: drag anywhere on the picture, or use the arrow keys */
 const cmp = $('.cmp'), range = $('input', cmp), tags = $$('span', cmp), setX = v => { cmp.style.setProperty('--x', v + '%'); range.value = v; const w = cmp.offsetWidth; tags.forEach((t, i) => t.style.opacity = (i ? 100 - v : v) * w / 100 > t.offsetWidth + 16 ? 1 : 0); };
@@ -91,7 +105,7 @@ const words = el => {
   return $$('.c, img', el);
 };
 
-/* pictures come right behind the first frames of the walk-in film, the nearest ones ahead first, so a quick scroll on a phone connection does not meet empty frames */
+/* pictures further down start with the first touch, the nearest ones ahead first, so a quick scroll on a phone connection does not meet empty frames */
 let left, lanes = 0;
 const fill = most => {   // most = how many at once
   left = left || $$('main img').filter(i => i.loading === 'lazy' && i.getClientRects().length);
@@ -100,83 +114,6 @@ const fill = most => {   // most = how many at once
     for (const e of ['load', 'error']) i.addEventListener(e, next, { once: true }); i.loading = 'eager';
   };
   while (lanes < most) { lanes++; next(); }
-};
-
-/* ---------- film player: frames arrive in one file, coarse ones first, and only the ones near the current spot stay decoded ---------- */
-const reel = (url, n, max) => {
-  const raw = [], bmp = new Map(), busy = new Set(); let want = 0, dir = 1, began = false, awake = true, rd;
-  const next = () => {
-    for (let d = 0; d < 9; d++) for (const i of d ? [want + d * dir, want - d * dir] : [want]) if ((d < 4 || (i - want) * dir > 0) && raw[i] && !bmp.has(i) && !busy.has(i)) return i;
-    for (let i = Math.max(0, Math.ceil((want - 32) / 8) * 8); i < Math.min(n, want + 40); i += 8) if (raw[i] && !bmp.has(i) && !busy.has(i)) return i;
-    return -1;
-  };
-  const drop = i => { const o = bmp.get(i); bmp.delete(i); o.f.close(); o.m?.close(); };
-  const pump = () => {
-    while (awake && busy.size < 3) {
-      const i = next(); if (i < 0) return; busy.add(i);
-      Promise.all(raw[i].map(b => b && createImageBitmap(b))).then(([f, m]) => {
-        bmp.set(i, { f, m }); me.fresh = true;
-        if (bmp.size > max) for (const j of [...bmp.keys()].filter(j => j % 8 || Math.abs(j - want) > 40).sort((a, b) => Math.abs(b - want) - Math.abs(a - want))) { if (bmp.size <= max) break; drop(j); }
-      }, () => { raw[i] = null; }).finally(() => { busy.delete(i); pump(); });
-    }
-  };
-  const me = {
-    n, fresh: false,
-    async load() {
-      if (began) return; began = true;
-      try {
-        rd = (await fetch(url, { priority: 'low' })).body.getReader(); let got = new Uint8Array(0), all, list, len = 0, off = 0, k = 0;
-        for (;;) {
-          const { done, value } = await rd.read(); if (done) break;
-          if (all) { all.set(value, len); len += value.length; } else {
-            const t = new Uint8Array(got.length + value.length); t.set(got); t.set(value, got.length); got = t; if (got.length < 4) continue;
-            const hl = new DataView(got.buffer).getUint32(0, true); if (got.length < 4 + hl) continue;
-            list = JSON.parse(new TextDecoder().decode(got.subarray(4, 4 + hl))); off = 4 + hl;
-            all = new Uint8Array(list.reduce((s, f) => s + f[1] + f[2], off)); all.set(got); len = got.length;
-          }
-          while (k < list.length && len >= off + list[k][1] + list[k][2]) {
-            const [i, a, b] = list[k++], cut = (s, l) => new Blob([all.subarray(s, s + l)], { type: 'image/webp' });
-            raw[i] = [cut(off, a), b ? cut(off + a, b) : null]; off += a + b;
-          }
-          if (k > n / 8) fill(k < n / 4 ? 1 : 4); pump();
-        }
-        if (!list || k < list.length) began = false;   // stopped halfway: it starts again on the next visit
-      } catch { began = false; fill(4); }   // connection dropped: the still picture stays, and the next visit to the section tries again
-    },
-    seek(x) { const i = clamp(Math.round(x), 0, n - 1); if (i !== want) { dir = i > want ? 1 : -1; want = i; } awake = true; pump(); },
-    near(x) { const c = Math.round(x); for (let d = 0; d < n; d++) { if (bmp.has(c + d)) return bmp.get(c + d); if (bmp.has(c - d)) return bmp.get(c - d); } return null; },
-    at: i => bmp.get(i),
-    rest() { awake = false; rd?.cancel().catch(() => 0); for (const i of [...bmp.keys()]) drop(i); }
-  };
-  return me;
-};
-
-/* ---------- between two film frames: both are bent along the measured movement (f/move-#.bin), so the walk can stop anywhere on one clean picture ---------- */
-const glide = (cols, rows) => {
-  const cv = D.createElement('canvas'), gl = cv.getContext('webgl', { antialias: false, depth: false }); if (!gl) return null;
-  const p = gl.createProgram(), sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(p, o); };
-  sh(gl.VERTEX_SHADER, 'attribute vec2 p, d; uniform float t, k; varying vec2 a, b; void main() { a = p - d * k * t; b = p + d * k * (1. - t); gl_Position = vec4(p.x * 2. - 1., 1. - p.y * 2., 0., 1.); }');
-  sh(gl.FRAGMENT_SHADER, 'precision highp float; varying vec2 a, b; uniform sampler2D A, B; uniform float m; float inside(vec2 u) { vec2 e = smoothstep(0., .015, min(u, 1. - u)); return e.x * e.y; } void main() { gl_FragColor = mix(texture2D(A, a), texture2D(B, b), m < 1. ? m * inside(b) : 1.); }');
-  gl.linkProgram(p); gl.useProgram(p);
-  const u = n => gl.getUniformLocation(p, n), ut = u('t'), uk = u('k'), um = u('m'), pts = [], tri = []; gl.uniform1i(u('B'), 1);
-  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { pts.push(x / (cols - 1), y / (rows - 1)); if (x && y) { const i = y * cols + x; tri.push(i, i - 1, i - cols, i - 1, i - cols - 1, i - cols); } }
-  const buf = (t, d) => { gl.bindBuffer(t, gl.createBuffer()); gl.bufferData(t, d, gl.STATIC_DRAW); }, attr = (n, ...o) => { const l = gl.getAttribLocation(p, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, ...o); return l; };
-  buf(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(tri)); buf(gl.ARRAY_BUFFER, new Float32Array(pts)); attr('p', gl.FLOAT, false, 0, 0);
-  const tex = Array.from({ length: 10 }, () => ({ t: gl.createTexture(), at: 0 })); let time = 0, size, n = 0, sent = false;
-  const use = (unit, im) => {   // a picture is sent to the graphics chip once, the longest unused of ten makes room
-    const s = tex.find(o => o.im === im) || tex.reduce((x, y) => y.at < x.at ? y : x); s.at = ++time; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, s.t); if (s.im === im) return; s.im = im; sent = true;
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  };
-  gl.drawElements(gl.TRIANGLES, 3, gl.UNSIGNED_SHORT, 0);   // the first draw is the slow one: done now, while nothing moves
-  return {
-    load: url => fetch(url).then(r => r.arrayBuffer()).then(b => { n = b.byteLength / (cols * rows * 2 + 4); size = new Float32Array(b, 0, n); buf(gl.ARRAY_BUFFER, new Int8Array(b, n * 4)); }).catch(() => 0),
-    fit(w, h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); },
-    ahead(list) { if (!sent) { const im = list.find(o => o && !tex.some(s => s.im === o)); if (im) use(0, im); } sent = false; },   // sending takes a few milliseconds: one a frame, before it is needed
-    draw(a, b, i, t) {   // one of the two may still be on its way
-      if (!(i < n) || gl.isContextLost()) return null; use(0, a || b); use(1, b || a); attr('d', gl.BYTE, false, 0, i * cols * rows * 2);
-      gl.uniform1f(ut, t); gl.uniform1f(uk, size[i] / 127); gl.uniform1f(um, !b ? 0 : !a ? 1 : ease(span(t, .25, .75))); gl.drawElements(gl.TRIANGLES, tri.length, gl.UNSIGNED_SHORT, 0); return cv;
-    }
-  };
 };
 
 /* ---------- one loop for everything tied to the scroll ---------- */
@@ -189,93 +126,16 @@ gsap.ticker.add((t, ms) => {
   chrome(scrollY);
 });
 const follow = (cur, to, dt, rate = 11) => Math.abs(to - cur) < .00002 || Math.abs(to - cur) > .6 ? to : cur + (to - cur) * (1 - Math.exp(-rate * dt));
-const pic = src => { const o = {}; o.p = fetch(src).then(r => r.blob()).then(b => createImageBitmap(b)).then(b => o.b = b).catch(() => 0); return o; };   // decoded away from the main thread, so the scroll does not stop for it
 const small = k => k === 'p' && innerWidth * devicePixelRatio <= 720 ? '-s' : '';   // the same file the page itself picked
-const box = (el, of) => { const a = el.getBoundingClientRect(), b = of.getBoundingClientRect(); return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height }; };
-const put = (c, im, r) => c.drawImage(im, r.x, r.y, r.w, r.h);
-
-/* ---------- 1. you walk in ---------- */
+/* ---------- 1. the day passes: five seconds a haveli, the sun walks along its line ---------- */
 {
-  const top = $('#top'), pin = $('.pin', top), still = $('.still', top), cut = $('.cut', top), back = $('.back', top), front = $('.front', top), b = back.getContext('2d', { alpha: false }), f = front.getContext('2d');
-  const ttl = $('.ttl', top), foot = $('.hero .cta', top), spot = $('.spot', top), capBox = $('.caps', top), state = $('.state', top), say = words($('h2', state)), skip = $('.skipf', top);
-  const caps = $$('p', capBox).map(p => [p, ...p.dataset.at.split(',').map(Number)]);
-  const DOOR = [[0, .73], [6, .68], [12, .6], [19, .54], [27, .51], [34, .5]];   // where the door stands in the wide film, frame by frame
-  const N = 50, step50 = x => x < 97 ? span(x, 1.5, 97) * (N - 1) : N - 1 + span(x, 97, 99) * .999;   // 50 film frames, then the sharp courtyard picture as the last one; x runs 0 to 99
-  let film, warp, kind, W, HL, HS, g, q, cur = 0, drawn = '', stillImg, cutImg, court, wanted = false, said = -1;
-
-  const size = () => {
-    const k = tall.matches ? 'p' : 'w', w = pin.clientWidth, h = pin.clientHeight; if (w === W && h === HL && k === kind) return;
-    W = w; HL = h; HS = innerHeight; g = box(still, pin); q = Math.min(devicePixelRatio || 1, k === 'p' ? 2 : 1.5, 1800 / W); drawn = '';
-    for (const c of [back, front]) { c.width = Math.round(W * q); c.height = Math.round(HL * q); }
-    const s = k === 'p' ? Math.max(w / 9, h / 16) : Math.max(w / 16, h / 9), z = Math.min(q, 1600 / s / 16); if (k !== kind) warp = k === 'p' ? glide(25, 43) : glide(41, 24); warp?.fit(Math.round((k === 'p' ? 9 : 16) * s * z), Math.round((k === 'p' ? 16 : 9) * s * z));
-    if (k !== kind) { film?.rest(); kind = k; film = reel(`f/step-${k}.bin`, N, 16); stillImg = pic(`img/${k === 'p' ? 't-p1' : 'h-w1'}${small(k)}.webp`); cutImg = pic(`img/hero-${k}-cut.webp`); court = null; }
-  };
-
-  let y0 = 0;
-  const draw = (x, dy) => {
-    const P = kind === 'p', y = step50(x), at = Math.floor(y), t = y - at, get = i => i < N ? film.at(i) : court?.b && { f: court.b }, A = get(at), B = t > .001 ? get(at + 1) : null, fr = (t > .5 ? B || A : A || B) || film.near(y), a = 1 - span(x, .15, 1.5), fast = Math.abs(y - y0) > .8, show = k => (!fast && t > .001 && (A?.[k] || B?.[k]) && warp?.draw(A?.[k], B?.[k], at, t)) || fr[k]; let r;
-    if (P) {   // the tall picture first, then the film grows until it fills the screen
-      const s = Math.max(W / 9, HL / 16), k = ease(span(x, 0, 18)); r = { x: lerp(g.x, (W - 9 * s) / 2, k), y: lerp(g.y + g.h * .17273 + dy, (HL - 16 * s) * (1 - ease(span(x, 72, 96))), k), w: lerp(g.w, 9 * s, k), h: lerp(g.h * .82727, 16 * s, k) };
-    } else {
-      const s = Math.max(W / 16, HL / 9), w = 16 * s, h = 9 * s; let i = DOOR.findIndex(d => d[0] >= x); if (i < 0) i = DOOR.length - 1;
-      const c = i ? lerp(DOOR[i - 1][1], DOOR[i][1], span(x, DOOR[i - 1][0], DOOR[i][0])) : .73; r = { x: clamp(W / 2 - c * w, W - w, 0), y: (HL - h) * lerp(.85, .4, ease(x / 99)), w, h };
-    }
-    const full = P ? { x: r.x, y: r.y - r.h * .20879, w: r.w, h: r.h * 1.20879 } : r, near = full;
-    let m = full;
-    if (!fr) { const z = 1 + 1.7 * ease(span(x, 0, 60)), ox = full.x + full.w * (P ? .535 : .741), oy = full.y + full.h * .86; m = { x: ox - (ox - full.x) * z, y: oy - (oy - full.y) * z, w: full.w * z, h: full.h * z }; }   // film not here yet: move towards the door on the still picture
-    b.setTransform(q, 0, 0, q, 0, 0); f.setTransform(q, 0, 0, q, 0, 0); f.clearRect(0, 0, W, HL); b.globalAlpha = 1;
-    if (fr) { put(b, show('f'), r); } else if (stillImg.b) put(b, stillImg.b, m);
-    if (fr && P && r.y > -r.h * .2) {   // more sky above the film
-      const e = r.y + r.h * .2, s = b.createLinearGradient(0, Math.min(full.y, 0), 0, e), at = clamp((r.y - Math.min(full.y, 0)) / (e - Math.min(full.y, 0))); s.addColorStop(0, '#103f88'); s.addColorStop(at, '#164c99'); s.addColorStop(1, 'rgba(26,82,160,0)');
-      b.globalAlpha = 1 - ease(span(x, 12, 18)); b.fillStyle = s; b.fillRect(0, 0, W, e); b.globalAlpha = 1;
-    }
-    if (fr && a > 0 && stillImg.b) { b.globalAlpha = a; put(b, stillImg.b, near); b.globalAlpha = 1; }
-    const low = m.y + m.h, s0 = stillImg.b; if (P && low < HL && s0) b.drawImage(s0, 0, s0.height - 2, s0.width, 2, m.x, low - 1, m.w, HL - low + 1);   // the ground runs on below the picture while the address bar slides away
-    const c = P ? [.4, .44] : [.15, .8194], cr = { x: m.x, y: m.y + m.h * c[0], w: m.w, h: m.h * c[1] };
-    if (fr?.m && x < (P ? 29 : 34)) { put(f, show('m'), r); f.globalCompositeOperation = 'source-in'; f.drawImage(back, 0, 0, W, HL); f.globalCompositeOperation = 'source-over'; if (a > 0 && cutImg.b) { f.globalAlpha = a; put(f, cutImg.b, cr); f.globalAlpha = 1; } }   // only while the title is there to stand in front of
-    else if (!fr && cutImg.b && x < 40) put(f, cutImg.b, cr);
-    if (warp && !fast) { const back0 = y < y0, l = []; for (let s = 0; s < 4; s++) { const o = film.at(back0 ? at - s : at + 1 + s); l.push(o?.f); if (x < 29) l.push(o?.m); } warp.ahead(l); }
-    y0 = y;
-    if (x > 45 && !court) { court = pic(`img/yard-${kind}.webp`); court.p.then(() => film.fresh = true); }
-  };
-
+  const top = $('#top'), sun = $('.sun', top); let x = .125;
   part(top, (r, dt) => {
-    size(); if (wanted) { film.load(); if (warp && !warp.on) { warp.on = true; warp.load(`f/move-${kind}.bin`).then(() => film.fresh = true); } } const len = r.height - 2 * HL - vh * .15, goal = span(-r.top, 0, len); cur = follow(cur, goal, dt, fine ? 11 : 9); const x = cur * 99, dy = Math.min(Math.max(0, -r.top), HL - HS); film.seek(step50(x));
-    setVar(prog, '--p', r.top < 0 && r.bottom > HL ? cur.toFixed(3) : 0); skip.classList.toggle('on', x > 3 && x < 88); step('hero', x < 6);
-    const on = x > .15, key = `${x.toFixed(3)}|${on ? dy | 0 : 0}`; if (key === drawn && !film.fresh) return; drawn = key; film.fresh = false;
-    back.style.visibility = front.style.visibility = on ? 'visible' : 'hidden'; still.style.visibility = cut.style.visibility = on ? 'hidden' : 'visible'; if (on) draw(x, dy);
-    const E = kind === 'p' ? 29 : 34, o = 1 - span(x, .3, 5), hide = (el, v) => { el.style.opacity = v; el.style.visibility = v ? 'visible' : 'hidden'; };
-    hide(ttl, 1 - span(x, E - 12, E)); ttl.style.transform = on ? `translate3d(0,${x * .3}vh,0)` : ''; hide(foot, o); hide(spot, o);
-    let dim = 0; for (const [p, i, j] of caps) { const v = Math.min(span(x, i, i + 4), 1 - span(x, j - 4, j)); p.style.opacity = v; p.style.transform = `translate3d(0,${(1 - span(x, i, i + 5)) * 26}px,0)`; if (getComputedStyle(p).display !== 'none') dim = Math.max(dim, v); }
-    dim = Math.max(dim, span(x, 86, 93)); setVar(capBox, '--dim', dim.toFixed(3));
-    const k = Math.ceil(span(x, 89, 98) * say.length); if (k !== said) { said = k; state.classList.toggle('on', k > 0); say.forEach((w, i) => w.classList.toggle('on', i < k)); }
-  }, () => { film.rest(); fill(4); step('hero', false); setVar(prog, '--p', 0); });
-
-  /* the film loads by itself on computers and good lines, otherwise with the first touch, so a quick look costs no extra data */
-  const want = () => { wanted = true; };
-  for (const k of ['touchstart', 'wheel', 'keydown', 'scroll', 'pointerdown']) addEventListener(k, want, { once: true, passive: true });
-  if (fine || navigator.connection?.type === 'wifi') addEventListener('load', () => setTimeout(want, 600));
-
-  $('.door').onclick = () => {   // tap the door and the page walks in by itself
-    const o = { v: scrollY }, t = gsap.to(o, { v: top.offsetTop + top.offsetHeight - 2 * HL - vh * .1, duration: 5, ease: 'sine.inOut', onUpdate: () => lenis ? lenis.scrollTo(o.v, { immediate: true, force: true }) : scrollTo(0, o.v) });
-    setTimeout(() => { for (const k of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(k, () => t.kill(), { once: true, passive: true }); }, 60);
-  };
-
-  /* a small flock crosses the sky behind the letters */
-  {
-    const sky = $('.birds', top), c = sky.getContext('2d');
-    const z = tall.matches ? 1.45 : 1.9, kin = Array.from({ length: 5 }, (_, i) => ({ dx: -Math.abs(i - 2) * 26 * z - (i % 3) * 9, dy: (i - 2) * 15 * z + (i % 2) * 8, s: (4.6 + (i * 37 % 10) / 5) * z, f: 8 + (i * 13 % 7) / 2, p: i * 1.7 })); let t0 = 0, was = false;
-    gsap.ticker.add(t => {
-      if (cur > .04 || scrollY > vh) { if (was) c.clearRect(0, 0, sky.width, sky.height); was = false; t0 = 0; return; }
-      if (!g) return; if (!t0) t0 = t + 1.2; const u = (t - t0) % 17 / 10; if (sky.width !== back.width || sky.height !== back.height) { sky.width = back.width; sky.height = back.height; }
-      c.setTransform(q, 0, 0, q, 0, 0); c.clearRect(0, 0, W, HL); was = true; if (u < 0 || u > 1) return;
-      const X = lerp(-40, W + 260 * z, u), Y = g.y + g.h * (tall.matches ? lerp(.545, .5, u) : lerp(.79, .5, u)); c.fillStyle = 'rgba(255,255,255,.92)';
-      for (const k of kin) {
-        const w = Math.sin(t * k.f + k.p), x = X + k.dx + Math.sin(t * .9 + k.p) * 5, y = Y + k.dy + Math.cos(t * .7 + k.p) * 4, s = k.s, h = -w * s * .95;
-        c.beginPath(); c.moveTo(x + s * .9, y); c.quadraticCurveTo(x + s * .2, y - s * .22, x - s * .1, y - s * .1); c.lineTo(x - s * .55, y + h - s * .1); c.lineTo(x - s * .45, y + s * .12); c.lineTo(x - s * 1.1, y + s * .18); c.lineTo(x - s * .3, y + s * .26); c.lineTo(x + s * .15, y + h * .8 + s * .1); c.lineTo(x + s * .35, y + s * .16); c.closePath(); c.fill();
-      }
-    });
-  }
+    if (r.bottom < vh * .4 || sheet.open) return; if (!show.held && (show.t += dt) > 5) { show.t = -9; show.go(show.i + 1); }   // -9: room for a slow connection before it asks again
+    const to = (show.i + clamp((show.t < 0 ? 5 : show.t) / 5)) / 4; x = Math.abs(to - x) < .0004 ? to : x + (to - x) * Math.min(1, dt * 6); setVar(sun, '--at', x.toFixed(4));
+  }, () => fill(4));
+  for (const k of ['touchstart', 'wheel', 'keydown', 'scroll', 'pointerdown']) addEventListener(k, () => fill(2), { once: true, passive: true });
+  if (fine) addEventListener('load', () => setTimeout(fill, 600, 2));
 }
 
 /* ---------- 2. facts light up word by word ---------- */
@@ -286,7 +146,23 @@ const put = (c, im, r) => c.drawImage(im, r.x, r.y, r.w, r.h);
 
 /* ---------- 4. projects: each name climbs up behind its haveli ---------- */
 {
-  const sc = $$('.scene'); part($('#projects'), () => sc.forEach(s => setVar(s, '--e', ease(span(vh - s.getBoundingClientRect().top, vh * .3, vh * .85)).toFixed(4))));
+  const sec = $('#projects'), sc = $$('.scene'), low = b => Math.max(...sc.map(s => Math.max(...[...$('.tx', s).children].map(k => k.getBoundingClientRect().bottom)) - s.getBoundingClientRect().top)) <= b;
+  /* each haveli stops at full screen and the next one slides over it, but only where a whole one fits */
+  const deck = () => {
+    R.classList.remove('deck', 'tight'); const room = R.clientHeight - head.offsetHeight;
+    if (innerWidth >= 900) return R.classList.toggle('deck', sc[0].offsetHeight <= room);
+    if (!low(room - 84)) R.classList.add('tight');
+    R.classList.toggle('deck', low(room - 84)) || R.classList.remove('tight');
+  };
+  let w = innerWidth, h = innerHeight; D.fonts.ready.then(deck);
+  addEventListener('resize', () => { if (innerWidth === w && (innerWidth < 900 || innerHeight === h)) return; w = innerWidth; h = innerHeight; deck(); });
+  /* the Tab key can reach a haveli that is already covered: bring it back up */
+  sec.addEventListener('focusin', e => {
+    const i = sc.indexOf(e.target.closest('.scene')); if (i < 0 || !R.classList.contains('deck') || !e.target.matches(':focus-visible')) return;
+    const y = sec.getBoundingClientRect().top + scrollY + $('.pi', sec).offsetHeight - head.offsetHeight + 1 + i * (sc[0].offsetHeight + parseFloat(getComputedStyle(sc[0]).marginBottom));
+    lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo({ top: y, behavior: 'instant' });
+  });
+  part(sec, () => sc.forEach(s => setVar(s, '--e', ease(span(vh - s.getBoundingClientRect().top, vh * .3, vh * .85)).toFixed(4))));
 }
 
 /* ---------- 5. the slider shows itself once ---------- */
